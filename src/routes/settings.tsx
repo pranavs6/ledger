@@ -75,8 +75,8 @@ function listPage(c: Ctx, kind: Kind, errors: Errors = {}, values: Form = {}) {
       <td class="govuk-table__cell">
         <Tag colour={x.colour}>{x.name}</Tag>
       </td>
-      {kind === "statuses" && <td class="govuk-table__cell">{x.is_closed ? "Closed" : "Open"}</td>}
-      <td class="govuk-table__cell govuk-table__cell--numeric">{usage(kind, userId, x.id)}</td>
+      {kind === "statuses" && <td class="govuk-table__cell" data-label="Type">{x.is_closed ? "Closed" : "Open"}</td>}
+      <td class="govuk-table__cell govuk-table__cell--numeric" data-label="Tasks">{usage(kind, userId, x.id)}</td>
       <td class="govuk-table__cell lg-actions">
         {!x.archived_at && i > 0 && (
           <ActionForm action={`/settings/${kind}/${x.id}/move`} link hidden={{ dir: "-1" }}>
@@ -124,7 +124,7 @@ function listPage(c: Ctx, kind: Kind, errors: Errors = {}, values: Form = {}) {
         <span class="govuk-caption-l">Task board</span>
         <h1 class="govuk-heading-l">{t.title}</h1>
         <p class="govuk-body">{t.lead}</p>
-        <table class="govuk-table">
+        <table class="govuk-table lg-stack">
           <Head />
           <tbody class="govuk-table__body">
             {live.map((x, i) => (
@@ -146,7 +146,7 @@ function listPage(c: Ctx, kind: Kind, errors: Errors = {}, values: Form = {}) {
         {archived.length > 0 && (
           <>
             <h2 class="govuk-heading-m">Archived</h2>
-            <table class="govuk-table">
+            <table class="govuk-table lg-stack">
               <Head />
               <tbody class="govuk-table__body">
                 {archived.map((x, i) => (

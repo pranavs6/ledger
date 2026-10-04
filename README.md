@@ -39,7 +39,11 @@ ledger uninstall-helper
 Passwords can be piped for scripting: `printf 'pw\npw\n' | ledger adduser x`.
 
 Environment: `LEDGER_PORT` (4545), `LEDGER_HOST` (127.0.0.1), `LEDGER_DB`
-(`~/Library/Application Support/ledger/ledger.db`, mode 600).
+(`~/Library/Application Support/ledger/ledger.db`, mode 600),
+`LEDGER_PUBLIC_ORIGINS` (see Security). These can also go in `.env` in this
+folder (`cp .env.example .env`); a variable set in the shell wins. The server
+reads `.env` each time it starts, so `install-launchd` copies only the
+variables set in the shell.
 
 ## What's in it
 
@@ -123,6 +127,15 @@ refuses any `Host` that isn't localhost (DNS rebinding), and refuses writes
 from another origin. Markdown is sanitised. If you bind to another address,
 it refuses to start when there are no accounts.
 
+To reach it through a tunnel such as ngrok, name the tunnel's address in
+`LEDGER_PUBLIC_ORIGINS=https://name.ngrok-free.app` (comma separated for more
+than one), in `.env` or the environment. Requests with that `Host` are accepted, and
+posts from that origin are allowed. The session cookie is marked `Secure`,
+and sign-in lockout and `/activity` use the visitor's address from
+`X-Forwarded-For`, since every tunnelled request arrives from loopback. Free
+ngrok addresses change when ngrok restarts, so update it then and restart
+Ledger.
+
 ## Design
 
 govuk-frontend 6.5.1 is served from `node_modules`, so it works offline.
@@ -132,6 +145,22 @@ never served). Light and dark themes: govuk-frontend 6 reads colours from
 `--govuk-*` custom properties, so dark mode is a variable swap (laex's
 palette) plus a few overrides in `static/ledger.css`. Choose Match system,
 Light or Dark from the Menu.
+
+## On a phone
+
+Below 641px wide the page navigation moves to a tab bar along the bottom
+(Today, Calendar, Journal, Tasks, Places; Links is in the Menu), tables turn
+into one block per row, the task board becomes one column per screen that you
+swipe through, and popups fill the screen. On a touch screen each board card
+shows its status select, and changing it moves the card at once, since cards
+cannot be dragged there. Add to Home Screen opens Ledger without browser
+chrome (`static/manifest.webmanifest`).
+
+Ledger only listens on `127.0.0.1`, so a phone cannot reach it by default.
+`LEDGER_HOST=0.0.0.0 ledger serve` makes it reachable at
+`http://<this Mac's address>:4545` on your network. That is plain HTTP, so
+passwords and session cookies cross the network unencrypted. Only do this on
+a network you trust, or use a tunnel over HTTPS instead (see Security).
 
 ## Layout
 

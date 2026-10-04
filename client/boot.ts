@@ -78,9 +78,27 @@ if (board) {
     for (const l of lists()) l.classList.remove("lg-column__list--over");
     if (!card || !from) return;
     card.classList.remove("lg-card--dragging");
-    const list = card.parentElement as HTMLElement;
-    if (list === from.list && card.nextElementSibling === from.next) return;
+    if (card.parentElement === from.list && card.nextElementSibling === from.next) return;
+    await save(card, from);
+  });
 
+  // Phones and tablets cannot drag cards, so there the status select under
+  // each card moves it as soon as it changes (CSS hides its Move button).
+  if (matchMedia("(pointer: coarse)").matches) {
+    board.addEventListener("change", (e) => {
+      const select = (e.target as HTMLElement).closest<HTMLSelectElement>(".lg-card__move select");
+      const card = select?.closest<HTMLElement>(".lg-card");
+      const list = select && board.querySelector<HTMLElement>(`ol[data-status-id="${select.value}"]`);
+      if (!card || !list || list === card.parentElement) return;
+      const from = { list: card.parentElement as HTMLElement, next: card.nextElementSibling };
+      list.prepend(card);
+      void save(card, from);
+    });
+  }
+
+  /** Saves where a card now sits. If that fails, puts it back and reloads. */
+  async function save(card: HTMLElement, from: { list: HTMLElement; next: Element | null }): Promise<void> {
+    const list = card.parentElement as HTMLElement;
     const statusId = Number(list.dataset.statusId);
     if (list !== from.list) {
       bump(from.list, -1);
@@ -100,7 +118,7 @@ if (board) {
       from.list.insertBefore(card, from.next);
       location.reload();
     }
-  });
+  }
 }
 
 // ---------------------------------------------------------------- goals

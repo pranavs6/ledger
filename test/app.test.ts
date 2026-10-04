@@ -61,6 +61,41 @@ describe("security", () => {
     expect(res.status).toBe(403);
   });
 
+  describe("through a tunnel in LEDGER_PUBLIC_ORIGINS", () => {
+    const TUNNEL = "https://abc-1-2-3-4.ngrok-free.app";
+    const tunnelled = createApp({ host: "127.0.0.1", origins: [`${TUNNEL}/`] });
+    const via = (path: string, init: RequestInit = {}) =>
+      tunnelled.request(`${TUNNEL}${path}`, { ...init, headers: { host: new URL(TUNNEL).host, ...init.headers } });
+
+    it("accepts its Host, and still refuses others", async () => {
+      expect((await via("/login")).status).toBe(200);
+      expect((await tunnelled.request(`${BASE}/login`, { headers: { host: "evil.example" } })).status).toBe(403);
+    });
+
+    it("accepts posts from its origin only", async () => {
+      const post = (origin: string) =>
+        via("/login", {
+          method: "POST",
+          headers: { origin, "content-type": "application/x-www-form-urlencoded" },
+          body: "username=pranav&password=correct+horse&next=/",
+        });
+      expect((await post("http://evil.example")).status).toBe(403);
+      expect((await post(TUNNEL.replace("https:", "http:"))).status).toBe(403);
+      const ok = await post(TUNNEL);
+      expect(ok.status).toBe(302);
+      expect(ok.headers.get("set-cookie")).toMatch(/ledger_session=.+Secure/);
+    });
+
+    it("does not let the tunnel's origin post to localhost", async () => {
+      const res = await req("/journal", {
+        method: "POST",
+        headers: { origin: TUNNEL, "content-type": "application/x-www-form-urlencoded" },
+        body: "title=x&entry_date=2026-09-27",
+      });
+      expect(res.status).toBe(403);
+    });
+  });
+
   it("signs in with the right password only", async () => {
     cookie = "";
     const bad = await req("/login", { form: { username: "pranav", password: "wrong", next: "/" } });
@@ -257,12 +292,10 @@ describe("places", () => {
 });
 
 describe("chrome", () => {
-  it("shows the licence and copyright in the footer, and a licence page", async () => {
+  it("has no licence, version or framework credits", async () => {
     const html = await (await req("/")).text();
-    expect(html).toContain('href="/licence"');
-    expect(html).toMatch(/© \d{4} /);
+    expect(html).not.toMatch(/licence|GOV\.UK Frontend|©/i);
     expect(html).not.toContain("govuk-phase-banner");
-    expect(await (await req("/licence")).text()).toContain("MIT License");
   });
 
   it("allows a 20 m geofence", async () => {

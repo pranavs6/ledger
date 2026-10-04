@@ -4,7 +4,7 @@ import { getConnInfo } from "@hono/node-server/conninfo";
 import { Hono } from "hono";
 import { getCookie } from "hono/cookie";
 import { sessionUser } from "./auth.ts";
-import { HOST, ROOT, isLoopback } from "./config.ts";
+import { HOST, PUBLIC_ORIGINS, ROOT, isLoopback } from "./config.ts";
 import { accountRoutes, authRoutes, SESSION_COOKIE } from "./routes/account.tsx";
 import { calendarRoutes } from "./routes/calendar.tsx";
 import { goalRoutes } from "./routes/goals.tsx";
@@ -23,6 +23,8 @@ const TYPES: Record<string, string> = {
   ".mjs": "text/javascript; charset=utf-8",
   ".map": "application/json",
   ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".webmanifest": "application/manifest+json",
 };
 
 const GOVUK_CSS = path.join(ROOT, "node_modules/govuk-frontend/dist/govuk/govuk-frontend.min.css");
@@ -41,9 +43,11 @@ function sendFile(file: string): Response {
   });
 }
 
-export function createApp(opts: { host?: string } = {}) {
+export function createApp(opts: { host?: string; origins?: string[] } = {}) {
   const app = new Hono<Env>();
   const checkHost = isLoopback(opts.host ?? HOST);
+  // Host header -> origin, for the public addresses that forward here.
+  const tunnels = new Map((opts.origins ?? PUBLIC_ORIGINS).map((o) => [new URL(o).host, new URL(o).origin]));
 
   app.use("*", async (c, next) => {
     let ip = "";
@@ -52,17 +56,25 @@ export function createApp(opts: { host?: string } = {}) {
     } catch {
       // app.request() in tests has no socket
     }
-    c.set("ip", ip);
-
     const host = c.req.header("host") ?? "";
+    const tunnel = tunnels.get(host);
     // Bound to loopback: refuse any other Host, which blocks DNS rebinding.
-    if (checkHost && !isLoopback(host.replace(/:\d+$/, "").replace(/^\[|\]$/g, ""))) {
+    if (checkHost && !tunnel && !isLoopback(host.replace(/:\d+$/, "").replace(/^\[|\]$/g, ""))) {
       return c.text("Forbidden host", 403);
     }
+    // Through a tunnel every request comes from loopback, so sign-in lockout
+    // and the audit log use the visitor's address, which the tunnel appends
+    // to X-Forwarded-For.
+    if (tunnel && isLoopback(ip.replace(/^::ffff:/, ""))) {
+      ip = c.req.header("x-forwarded-for")?.split(",").pop()?.trim() || ip;
+    }
+    c.set("ip", ip);
+    c.set("secure", tunnel?.startsWith("https:") ?? false);
+
     if (!["GET", "HEAD"].includes(c.req.method)) {
       const origin = c.req.header("origin");
       const site = c.req.header("sec-fetch-site");
-      if (origin ? origin !== `http://${host}` : site && site !== "same-origin" && site !== "none") {
+      if (origin ? origin !== (tunnel ?? `http://${host}`) : site && site !== "same-origin" && site !== "none") {
         return c.text("Cross-origin request refused", 403);
       }
     }

@@ -16,7 +16,7 @@ import {
   setPassword,
   validatePassword,
 } from "./auth.ts";
-import { DATA_DIR, DB_PATH, HOST, isLoopback, PORT, ROOT } from "./config.ts";
+import { DATA_DIR, DB_PATH, HOST, isLoopback, PORT, ROOT, SHELL_ENV } from "./config.ts";
 import { db } from "./db.ts";
 import { helperToken, startStaleCheck, TOKEN_PATH } from "./location/geofence.ts";
 import { agentPlist } from "./launchd.ts";
@@ -39,7 +39,8 @@ const USAGE = `Usage: ledger <command>
   install-helper           Build and start Ledger Locator, which logs visits to your places
   uninstall-helper         Remove it
 
-Environment: LEDGER_PORT (4545), LEDGER_HOST (127.0.0.1), LEDGER_DB
+Environment (or .env in the Ledger folder): LEDGER_PORT (4545), LEDGER_HOST (127.0.0.1), LEDGER_DB,
+LEDGER_PUBLIC_ORIGINS (tunnels that forward here, e.g. https://name.ngrok-free.app)
 Database: ${DB_PATH}`;
 
 function die(msg: string): never {
@@ -125,7 +126,9 @@ function unloadAgent(label: string): void {
 
 function installLaunchd(): void {
   const env: Record<string, string> = { PATH: "/usr/bin:/bin:/usr/sbin:/sbin" };
-  for (const k of ["LEDGER_PORT", "LEDGER_HOST", "LEDGER_DB", "LEDGER_DATA"]) if (process.env[k]) env[k] = process.env[k]!;
+  // Only what was set in the shell: the server reads .env itself, so edits
+  // to it take effect on restart instead of being overridden by a stale copy.
+  for (const k of ["LEDGER_PORT", "LEDGER_HOST", "LEDGER_DB", "LEDGER_DATA", "LEDGER_PUBLIC_ORIGINS"]) if (SHELL_ENV[k]) env[k] = SHELL_ENV[k]!;
   const args = [process.execPath, "--import", path.join(ROOT, "node_modules/tsx/dist/loader.mjs"), path.join(ROOT, "src/cli.ts"), "serve"];
   loadAgent(LABEL, agentPlist(LABEL, args, LOG, env, ROOT));
   console.log(`Installed ${agentPath(LABEL)}\nLedger will run at http://${HOST === "0.0.0.0" ? "localhost" : HOST}:${PORT} from now on.\nLog: ${LOG}`);

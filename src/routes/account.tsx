@@ -1,5 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
 import { Hono } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import {
@@ -19,7 +17,6 @@ import {
   validatePassword,
   verifyLogin,
 } from "../auth.ts";
-import { ROOT } from "../config.ts";
 import { db } from "../db.ts";
 import {
   Button,
@@ -91,7 +88,7 @@ authRoutes.post("/login", async (c) => {
     const userId = await verifyLogin(f.username, f.password, ip);
     if (userId) {
       const { token, expires } = createSession(userId, c.req.header("user-agent"));
-      setCookie(c, SESSION_COOKIE, token, { path: "/", httpOnly: true, sameSite: "Lax", expires });
+      setCookie(c, SESSION_COOKIE, token, { path: "/", httpOnly: true, sameSite: "Lax", secure: c.get("secure"), expires });
       audit(userId, "login", "", ip);
       return c.redirect(next);
     }
@@ -100,23 +97,6 @@ authRoutes.post("/login", async (c) => {
   }
   c.status(400);
   return loginPage(c, { username: f.username, errors, next });
-});
-
-authRoutes.get("/licence", (c) => {
-  const text = fs.readFileSync(path.join(ROOT, "LICENSE"), "utf8");
-  const [heading, ...rest] = text.trim().split(/\n\s*\n/);
-  return page(
-    c,
-    { title: "Licence" },
-    <div class="govuk-grid-row">
-      <div class="govuk-grid-column-two-thirds">
-        <h1 class="govuk-heading-l">{heading}</h1>
-        {rest.map((para) => (
-          <p class="govuk-body">{para.replace(/\s*\n\s*/g, " ")}</p>
-        ))}
-      </div>
-    </div>,
-  );
 });
 
 authRoutes.post("/logout", (c) => {
@@ -164,7 +144,7 @@ function profilePage(c: Ctx, errors: Errors = {}) {
         </form>
 
         <h2 class="govuk-heading-m">Sessions</h2>
-        <table class="govuk-table">
+        <table class="govuk-table lg-stack">
           <thead class="govuk-table__head">
             <tr class="govuk-table__row">
               <th scope="col" class="govuk-table__header">Browser</th>
@@ -178,8 +158,8 @@ function profilePage(c: Ctx, errors: Errors = {}) {
                 <td class="govuk-table__cell">
                   {browserName(s.user_agent)} {s.token_hash === user.tokenHash && <Tag colour="green">This one</Tag>}
                 </td>
-                <td class="govuk-table__cell">{fmtDateTime(s.created_at)}</td>
-                <td class="govuk-table__cell">{fmtDateTime(s.expires_at)}</td>
+                <td class="govuk-table__cell" data-label="Signed in">{fmtDateTime(s.created_at)}</td>
+                <td class="govuk-table__cell" data-label="Expires">{fmtDateTime(s.expires_at)}</td>
               </tr>
             ))}
           </tbody>
@@ -254,7 +234,7 @@ accountRoutes.get("/activity", (c) => {
     <>
       <h1 class="govuk-heading-l">Activity</h1>
       <p class="govuk-body">The last 200 things done on your account.</p>
-      <table class="govuk-table">
+      <table class="govuk-table lg-stack">
         <thead class="govuk-table__head">
           <tr class="govuk-table__row">
             <th scope="col" class="govuk-table__header">When</th>
@@ -267,7 +247,7 @@ accountRoutes.get("/activity", (c) => {
             <tr class="govuk-table__row">
               <td class="govuk-table__cell lg-nowrap">{fmtDateTime(r.at)}</td>
               <td class="govuk-table__cell">{r.action}</td>
-              <td class="govuk-table__cell">{r.detail}</td>
+              <td class="govuk-table__cell" data-label="Detail">{r.detail}</td>
             </tr>
           ))}
         </tbody>

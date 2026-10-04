@@ -126,7 +126,7 @@ const LocatorStatus: FC<{ s: HelperState; here: Place[] }> = ({ s, here }) => {
 
 function VisitsTable({ rows, showPlace }: { rows: Visit[]; showPlace?: boolean }) {
   return (
-    <table class="govuk-table">
+    <table class="govuk-table lg-stack">
       <thead class="govuk-table__head">
         <tr class="govuk-table__row">
           {showPlace && <th scope="col" class="govuk-table__header">Place</th>}
@@ -146,13 +146,13 @@ function VisitsTable({ rows, showPlace }: { rows: Visit[]; showPlace?: boolean }
                 </a>
               </td>
             )}
-            <td class="govuk-table__cell lg-nowrap">
+            <td class="govuk-table__cell lg-nowrap" data-label={showPlace ? "Day" : undefined}>
               <a class="govuk-link" href={`/journal/day/${localDate(new Date(v.entered_at))}`}>
                 {fmtDate(v.entered_at)}
               </a>
             </td>
-            <td class="govuk-table__cell">{fmtTime(v.entered_at)}</td>
-            <td class="govuk-table__cell">
+            <td class="govuk-table__cell" data-label="Arrived">{fmtTime(v.entered_at)}</td>
+            <td class="govuk-table__cell" data-label="Left">
               {v.exited_at ? (
                 localDate(new Date(v.exited_at)) === localDate(new Date(v.entered_at)) ? (
                   fmtTime(v.exited_at)
@@ -163,7 +163,7 @@ function VisitsTable({ rows, showPlace }: { rows: Visit[]; showPlace?: boolean }
                 <Tag colour="green">Here now</Tag>
               )}
             </td>
-            <td class="govuk-table__cell">{fmtDuration(visitMs(v))}</td>
+            <td class="govuk-table__cell" data-label="Time there">{fmtDuration(visitMs(v))}</td>
           </tr>
         ))}
       </tbody>
@@ -204,7 +204,7 @@ placeRoutes.get("/", (c) => {
       {places.length === 0 ? (
         <p class="govuk-body">You have not added any places yet.</p>
       ) : (
-        <table class="govuk-table">
+        <table class="govuk-table lg-stack">
           <thead class="govuk-table__head">
             <tr class="govuk-table__row">
               <th scope="col" class="govuk-table__header">Place</th>
@@ -222,7 +222,7 @@ placeRoutes.get("/", (c) => {
                     {p.name}
                   </a>
                 </td>
-                <td class="govuk-table__cell">
+                <td class="govuk-table__cell" data-label="Now">
                   {p.here_since ? (
                     <Tag colour="green">Here since {fmtTime(p.here_since)}</Tag>
                   ) : insideNow(p, s) ? (
@@ -231,9 +231,9 @@ placeRoutes.get("/", (c) => {
                     ""
                   )}
                 </td>
-                <td class="govuk-table__cell">{todayMs.get(p.id) ? fmtDuration(todayMs.get(p.id)!) : ""}</td>
-                <td class="govuk-table__cell">{p.lat !== null ? `${fmtMetres(p.radius_m)} radius` : <Tag colour="orange">Not set</Tag>}</td>
-                <td class="govuk-table__cell lg-actions">
+                <td class="govuk-table__cell" data-label="Today">{todayMs.get(p.id) ? fmtDuration(todayMs.get(p.id)!) : ""}</td>
+                <td class="govuk-table__cell" data-label="Geofence">{p.lat !== null ? `${fmtMetres(p.radius_m)} radius` : <Tag colour="orange">Not set</Tag>}</td>
+                <td class="govuk-table__cell lg-actions" data-label="Logging">
                   <LoggingTag p={p} />
                   <ActionForm action={`/places/${p.id}/logging`} link hidden={{ on: p.logging_enabled ? "0" : "1", back: "/places" }}>
                     {p.logging_enabled ? "Turn off" : "Turn on"}

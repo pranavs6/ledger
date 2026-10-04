@@ -11,6 +11,8 @@ export type Env = {
   Variables: {
     user: User & { tokenHash: string };
     ip: string;
+    /** Reached over HTTPS through one of PUBLIC_ORIGINS. */
+    secure: boolean;
   };
 };
 export type Ctx = Context<Env>;

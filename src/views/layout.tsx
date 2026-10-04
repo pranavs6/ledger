@@ -1,12 +1,9 @@
 // Page chrome, after loci's base.html: a blue header with the service name,
 // a Menu button that opens a grouped panel, then GOV.UK Service Navigation
 // for the everyday pages. No Crown, no GOV.UK wordmark.
-import fs from "node:fs";
-import path from "node:path";
 import type { Child, FC, PropsWithChildren } from "hono/jsx";
 import { raw } from "hono/html";
 import type { Theme } from "../auth.ts";
-import { ROOT } from "../config.ts";
 
 export type Nav = "today" | "calendar" | "journal" | "tasks" | "links" | "places" | "settings" | "account";
 
@@ -17,6 +14,15 @@ const PRIMARY: [Nav, string, string][] = [
   ["tasks", "Tasks", "/tasks/board"],
   ["links", "Links", "/links"],
   ["places", "My locations", "/places"],
+];
+
+// The tab bar along the bottom of a phone's screen. Links is in the Menu.
+const TABS: [Nav, string, string, string][] = [
+  ["today", "Today", "/", "M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"],
+  ["calendar", "Calendar", "/calendar", "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"],
+  ["journal", "Journal", "/journal", "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"],
+  ["tasks", "Tasks", "/tasks/board", "M4 4h5v16H4zM10 4h5v10h-5zM16 4h4v13h-4z"],
+  ["places", "Places", "/places", "M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"],
 ];
 
 const MENU: { heading: string; items: [string, string, string][] }[] = [
@@ -45,18 +51,6 @@ const MENU: { heading: string; items: [string, string, string][] }[] = [
     ],
   },
 ];
-
-const VERSION = "0.1.0";
-
-// "Copyright (c) 2026 Name" from LICENSE, for the footer.
-const COPYRIGHT = (() => {
-  try {
-    const m = /Copyright \(c\) (\d{4}) (.+)/.exec(fs.readFileSync(path.join(ROOT, "LICENSE"), "utf8"));
-    return m ? `© ${m[1]} ${m[2].trim()}` : undefined;
-  } catch {
-    return undefined;
-  }
-})();
 
 // Runs before first paint: tells govuk-frontend JS is on, and resolves
 // "system" so the dark theme does not flash.
@@ -95,6 +89,10 @@ export const Layout: FC<
       <meta name="theme-color" content="#1d70b8" />
       <meta name="color-scheme" content={theme === "system" ? "light dark" : theme} />
       <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+      <link rel="apple-touch-icon" href="/static/icon-180.png" />
+      <link rel="manifest" href="/static/manifest.webmanifest" />
+      <meta name="apple-mobile-web-app-title" content="Ledger" />
+      <meta name="mobile-web-app-capable" content="yes" />
       <link rel="stylesheet" href="/assets/govuk-frontend.min.css" />
       {map && <link rel="stylesheet" href="/assets/maplibre/maplibre-gl.css" />}
       <link rel="stylesheet" href="/static/ledger.css" />
@@ -189,47 +187,45 @@ export const Layout: FC<
         </main>
       </div>
 
-      <footer class="govuk-footer">
-        <div class="govuk-width-container">
-          {username && (
-            <>
-              <div class="govuk-footer__navigation">
-                {MENU.map((g) => (
-                  <div class="govuk-footer__section govuk-grid-column-one-third">
-                    <h2 class="govuk-footer__heading govuk-heading-m">{g.heading}</h2>
-                    <ul class="govuk-footer__list">
-                      {g.items.map(([href, text]) => (
-                        <li class="govuk-footer__list-item">
-                          <a class="govuk-footer__link" href={href}>
-                            {text}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-              <hr class="govuk-footer__section-break" />
-            </>
-          )}
-          <div class="govuk-footer__meta">
-            <div class="govuk-footer__meta-item govuk-footer__meta-item--grow">
-              <span class="govuk-footer__licence-description">
-                Ledger {VERSION} is released under the{" "}
-                <a class="govuk-footer__link" href="/licence">
-                  MIT Licence
+      {username && (
+        <nav class="lg-tabbar" aria-label="Sections">
+          <ul class="lg-tabbar__list">
+            {TABS.map(([key, text, href, d]) => (
+              <li>
+                <a class={`lg-tabbar__link${nav === key ? " lg-tabbar__link--active" : ""}`} href={href} aria-current={nav === key ? "true" : undefined}>
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" focusable="false" aria-hidden="true">
+                    <path d={d} stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+                  </svg>
+                  {text}
                 </a>
-                . Built with{" "}
-                <a class="govuk-footer__link" href="https://frontend.design-system.service.gov.uk/" rel="noreferrer" target="_blank">
-                  GOV.UK Frontend
-                </a>
-                .
-              </span>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
+      {username && (
+        <footer class="govuk-footer">
+          <div class="govuk-width-container">
+            <div class="govuk-footer__navigation">
+              {MENU.map((g) => (
+                <div class="govuk-footer__section govuk-grid-column-one-third">
+                  <h2 class="govuk-footer__heading govuk-heading-m">{g.heading}</h2>
+                  <ul class="govuk-footer__list">
+                    {g.items.map(([href, text]) => (
+                      <li class="govuk-footer__list-item">
+                        <a class="govuk-footer__link" href={href}>
+                          {text}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
             </div>
-            {COPYRIGHT && <div class="govuk-footer__meta-item">{COPYRIGHT}</div>}
           </div>
-        </div>
-      </footer>
+        </footer>
+      )}
 
       <script type="module" src="/static/build/boot.js"></script>
       {map && <script type="module" src="/static/build/map.js"></script>}

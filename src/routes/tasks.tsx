@@ -132,7 +132,7 @@ taskRoutes.get("/", (c) => {
         {tasks.length} {tasks.length === 1 ? "task" : "tasks"}
       </p>
       {tasks.length > 0 && (
-        <table class="govuk-table lg-table">
+        <table class="govuk-table lg-table lg-stack">
           <thead class="govuk-table__head">
             <tr class="govuk-table__row">
               <th scope="col" class="govuk-table__header">Task</th>
@@ -151,15 +151,15 @@ taskRoutes.get("/", (c) => {
                     {t.title}
                   </a>
                 </td>
-                <td class="govuk-table__cell lg-tags">
+                <td class="govuk-table__cell lg-tags" data-label="Domains">
                   <DomainTag t={t} />
                 </td>
-                <td class="govuk-table__cell">
+                <td class="govuk-table__cell" data-label="Status">
                   <StatusTag t={t} />
                 </td>
-                <td class="govuk-table__cell">{t.timeline}</td>
-                <td class="govuk-table__cell lg-nowrap">{fmtDate(t.assigned_at)}</td>
-                <td class="govuk-table__cell lg-nowrap">
+                <td class="govuk-table__cell" data-label="Timeline">{t.timeline}</td>
+                <td class="govuk-table__cell lg-nowrap" data-label="Assigned">{fmtDate(t.assigned_at)}</td>
+                <td class="govuk-table__cell lg-nowrap" data-label="Due by">
                   <Due t={t} />
                 </td>
               </tr>

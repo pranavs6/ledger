@@ -215,6 +215,8 @@ body, button, input, select, textarea { font-family: "GDS Transport", arial, san
 .lg-board {
   display: grid; grid-template-columns: repeat(var(--lg-cols, 6), minmax(180px, 1fr)) minmax(150px, 0.6fr);
   gap: 15px; overflow-x: auto; padding-bottom: 15px; align-items: start;
+  /* Holds the cards' visually hidden labels, which would otherwise widen the page. */
+  position: relative;
 }
 .lg-column { background: var(--lg-column); border: 1px solid var(--govuk-border-colour); padding: 10px; }
 .lg-column__title { display: flex; justify-content: space-between; align-items: center; margin: 0 0 10px; font-size: 1rem; }
@@ -417,4 +419,127 @@ body, button, input, select, textarea { font-family: "GDS Transport", arial, san
   .lg-cal__num { font-size: 1rem; }
   .lg-cal__today, .lg-cal__label { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .lg-cal__goals, .lg-cal__note { font-size: 0.75rem; }
+}
+
+/* ---------------------------------------------------------------- tab bar
+   On a phone the service navigation becomes a bar along the bottom of the
+   screen, within reach of a thumb, as in a native app. */
+
+.lg-tabbar { display: none; }
+
+/* ---------------------------------------------------------------- phones
+   Below govuk-frontend's tablet breakpoint (641px). */
+
+@media (max-width: 40.0525em) {
+  .govuk-service-navigation { display: none; }
+  .lg-tabbar {
+    display: block; position: fixed; z-index: 1000; left: 0; right: 0; bottom: 0;
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background: var(--govuk-body-background-colour); border-top: 1px solid var(--govuk-border-colour);
+  }
+  .lg-tabbar__list { display: flex; margin: 0; padding: 0; list-style: none; }
+  .lg-tabbar__list li { flex: 1 1 0; min-width: 0; }
+  .lg-tabbar__link {
+    display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 56px; box-sizing: border-box;
+    padding: 7px 2px 6px; border-top: 4px solid transparent; margin-top: -1px;
+    font-size: 0.8125rem; line-height: 1.2; text-decoration: none; color: var(--govuk-secondary-text-colour);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .lg-tabbar__link--active { border-top-color: var(--govuk-link-colour); color: var(--govuk-link-colour); font-weight: 700; }
+  .lg-tabbar__link:focus { outline: 3px solid transparent; background: #fd0; color: #0b0c0c; border-top-color: #0b0c0c; }
+  /* Room for the bar, so it never covers the end of the page. */
+  .govuk-template__body { padding-bottom: calc(57px + env(safe-area-inset-bottom)); }
+
+  /* No footer: the Menu has its links, and the tab bar is the end of the
+     page. Without JS the Menu cannot open, so its links stay, alone. */
+  .js-enabled .govuk-footer { display: none; }
+  .govuk-footer { padding-top: 20px; padding-bottom: 20px; }
+
+  .lg-header { padding-top: env(safe-area-inset-top); }
+  .lg-header__inner { min-height: 50px; }
+  .lg-header__brand { font-size: 1.5rem; }
+  .lg-header__menu { padding: 0 12px; }
+  .lg-menu { padding-top: 20px; }
+  .lg-menu__list li { margin-bottom: 12px; }
+
+  .govuk-main-wrapper { padding-top: 20px; padding-bottom: 30px; }
+  .govuk-heading-l { margin-bottom: 15px; }
+
+  /* Title, then its buttons side by side underneath. */
+  .lg-title-row { display: block; }
+  .lg-title-row .govuk-button-group { display: flex; flex-direction: row; flex-wrap: wrap; gap: 10px; margin: 0 0 20px; }
+  .lg-title-row .govuk-button-group .govuk-button { width: auto; margin: 0; }
+
+  /* Filters two to a row. A text box gets the whole row; a form with one
+     field puts its button beside it. */
+  .lg-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; align-items: end; }
+  .lg-filters > * { min-width: 0; }
+  .lg-filters .govuk-form-group:has(.govuk-input:not([type="date"])),
+  .lg-filters > .govuk-button, .lg-filters__links { grid-column: 1 / -1; }
+  .lg-filters .govuk-input:not([type="date"]), .lg-filters .govuk-select, .lg-filters .govuk-input[type="date"] { width: 100%; min-width: 0; }
+  .lg-filters:not(:has(> .govuk-form-group ~ .govuk-form-group)) { grid-template-columns: minmax(0, 1fr) auto; }
+  .lg-filters:not(:has(> .govuk-form-group ~ .govuk-form-group)) > * { grid-column: auto; }
+  .lg-filters:not(:has(> .govuk-form-group ~ .govuk-form-group)) > .govuk-button { width: auto; }
+  .lg-filters:not(:has(> .govuk-form-group ~ .govuk-form-group)) > .lg-filters__links { grid-column: 1 / -1; }
+  .lg-filters__links { margin: 0 0 15px; }
+
+  /* Tables marked lg-stack become one block per row: the first cell as its
+     heading, the rest as label and value pairs. */
+  .lg-stack, .lg-stack tbody, .lg-stack tr, .lg-stack td { display: block; }
+  .lg-stack thead { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .lg-stack .govuk-table__row { padding: 12px 0; border-bottom: 1px solid var(--govuk-border-colour); }
+  .lg-stack .govuk-table__cell { position: relative; padding: 3px 0; border: 0; text-align: left; white-space: normal; }
+  .lg-stack .govuk-table__cell:first-child { font-weight: 700; padding-bottom: 6px; }
+  .lg-stack .govuk-table__cell:empty { display: none; }
+  .lg-stack .govuk-table__cell[data-label] { padding-left: 7em; }
+  .lg-stack .govuk-table__cell[data-label]::before {
+    content: attr(data-label); position: absolute; left: 0; font-weight: 400; color: var(--govuk-secondary-text-colour);
+  }
+  .lg-stack .lg-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .lg-stack .lg-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; }
+  .lg-stack .lg-actions > * + * { margin-left: 0; }
+  .lg-stack .lg-actions .lg-link-button, .lg-stack .lg-actions > .govuk-link { padding: 4px 0; }
+
+  /* Today: headline numbers two to a row. */
+  .lg-masthead { padding: 20px 0 10px; }
+  .lg-masthead .govuk-button { margin-bottom: 10px; }
+  .lg-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 15px; margin-bottom: 30px; }
+  .lg-stat { padding-top: 10px; }
+  .lg-stat__label { font-size: 1rem; }
+  .lg-stat__value { font-size: 2.25rem; }
+  .lg-stat__note { font-size: 0.875rem; }
+
+  /* Task board: one column per screen, swiped sideways, with the next one
+     peeking in so it is clear there is more. */
+  .lg-board {
+    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 85%;
+    gap: 10px; margin: 0 -15px; padding: 0 15px 15px; scroll-snap-type: x mandatory; scroll-padding: 0 15px;
+    overscroll-behavior-x: contain;
+  }
+  .lg-column { scroll-snap-align: start; }
+  .lg-card { cursor: auto; }
+
+  .lg-goal__check { width: 36px; height: 36px; }
+  .lg-goal--done .lg-goal__check::after { top: 9px; left: 8px; }
+  .lg-goal__body { padding-top: 6px; }
+
+  .lg-map { height: 300px; }
+  .lg-map--small { height: 220px; }
+
+  /* Popups fill the screen. */
+  .lg-dialog {
+    width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; border: 0;
+  }
+  .lg-dialog__bar { padding: calc(10px + env(safe-area-inset-top)) 15px 10px; }
+  .lg-dialog__body { padding: 15px 15px calc(20px + env(safe-area-inset-bottom)); }
+
+  .lg-prose table { display: block; overflow-x: auto; }
+}
+
+/* Cards cannot be dragged on a touch screen: always show the status select,
+   which moves the card as soon as it changes (client/boot.ts). */
+@media (pointer: coarse) {
+  .js-enabled .lg-card__move { display: flex; }
+  .js-enabled .lg-card__move .govuk-button { display: none; }
+  .lg-card__move .govuk-select { flex: 1; height: 40px; }
 }
