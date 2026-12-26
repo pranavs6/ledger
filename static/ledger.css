@@ -1,545 +1,641 @@
-/* Ledger, in the GOV.UK design language (as in loci and laex).
-   govuk-frontend 6 reads its colours from --govuk-* custom properties, so the
-   dark theme is mostly a variable swap; the few colours it hard-codes are
-   overridden below through --lg-* variables. */
-
-/* GDS Transport is licensed for government use only, so the font files are
-   not served. Point the family at local Arial: same fallback, no requests. */
 @font-face { font-family: "GDS Transport"; src: local("Arial"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "GDS Transport"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Arial"); font-weight: 700; font-style: normal; font-display: swap; }
 
-/* govuk-frontend only sets the font on its own classes; set it once at the
-   root so custom components do not fall back to Times. */
 body, button, input, select, textarea { font-family: "GDS Transport", arial, sans-serif; }
 
 :root {
-  --lg-field: #fff;
-  --lg-raise: #f3f3f3;
-  --lg-raise-shadow: #858686;
-  --lg-card: #fff;
-  --lg-column: #f4f8fb;
-  --lg-menu: #f3f3f3;
-  --lg-mono: Menlo, "SF Mono", monospace;
+  --lg-blue: #1d70b8;
+  --lg-ink: #0b0c0c;
+  --lg-quiet: #505a5f;
+  --lg-rule: #b1b4b6;
+  --lg-light-rule: #e1e3e4;
+  --lg-wash: #f4f8fb;
+  --lg-raise: #f3f2f1;
+  --lg-mono: ui-monospace, Menlo, "SF Mono", Consolas, monospace;
+  --lg-tabbar: 60px;
 }
 
-/* ---------------------------------------------------------------- dark (laex palette) */
+.govuk-template, .govuk-template__body { background-color: #fff; }
+.govuk-template__body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --govuk-text-colour: #f3f2f1;
-  --govuk-secondary-text-colour: #b1b4b6;
-  --govuk-body-background-colour: #0e1011;
-  --govuk-template-background-colour: #0e1011;
-  --govuk-border-colour: #505a5f;
-  --govuk-input-border-colour: #b1b4b6;
-  --govuk-hover-colour: #2e3336;
-  --govuk-link-colour: #5694ca;
-  --govuk-link-visited-colour: #a78bdb;
-  --govuk-link-hover-colour: #9fc6ea;
-  --govuk-link-active-colour: #f3f2f1;
-  --govuk-error-colour: #ff8a78;
-  --govuk-surface-background-colour: #1d2022;
-  --govuk-surface-text-colour: #f3f2f1;
-  --govuk-surface-border-colour: #505a5f;
-  --lg-field: #0b0c0c;
-  --lg-raise: #25292b;
-  --lg-raise-shadow: #000;
-  --lg-card: #1d2022;
-  --lg-column: #151819;
-  --lg-menu: #1d2022;
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-theme="system"] {
-    color-scheme: dark;
-    --govuk-text-colour: #f3f2f1;
-    --govuk-secondary-text-colour: #b1b4b6;
-    --govuk-body-background-colour: #0e1011;
-    --govuk-template-background-colour: #0e1011;
-    --govuk-border-colour: #505a5f;
-    --govuk-input-border-colour: #b1b4b6;
-    --govuk-hover-colour: #2e3336;
-    --govuk-link-colour: #5694ca;
-    --govuk-link-visited-colour: #a78bdb;
-    --govuk-link-hover-colour: #9fc6ea;
-    --govuk-link-active-colour: #f3f2f1;
-    --govuk-error-colour: #ff8a78;
-    --govuk-surface-background-colour: #1d2022;
-    --govuk-surface-text-colour: #f3f2f1;
-    --govuk-surface-border-colour: #505a5f;
-    --lg-field: #0b0c0c;
-    --lg-raise: #25292b;
-    --lg-raise-shadow: #000;
-    --lg-card: #1d2022;
-    --lg-column: #151819;
-    --lg-menu: #1d2022;
-  }
-}
+[hidden] { display: none !important; }
 
-.govuk-template, .govuk-template__body { background-color: var(--govuk-body-background-colour); }
-/* Keep the footer at the bottom of the window on short pages. */
-.govuk-template__body { display: flex; flex-direction: column; min-height: 100vh; }
-.lg-page { flex: 1 0 auto; width: calc(100% - 30px); }
-@media (min-width: 40.0625em) { .lg-page { width: calc(100% - 60px); } }
-.govuk-footer { flex-shrink: 0; }
-.govuk-input, .govuk-textarea, .govuk-select { background-color: var(--lg-field); color: var(--govuk-text-colour); }
-.govuk-checkboxes__label::before, .govuk-radios__label::before { background: var(--lg-field); }
-.govuk-button--secondary, .govuk-button--secondary:hover { background-color: var(--lg-raise); box-shadow: 0 2px 0 var(--lg-raise-shadow); }
-/* govuk sets link-button text with :link/:visited, which outranks a bare class. */
-.govuk-button--secondary, .govuk-button--secondary:link, .govuk-button--secondary:visited,
-.govuk-button--secondary:hover, .govuk-button--secondary:active { color: var(--govuk-text-colour); }
-.govuk-button--secondary:focus:not(:active):not(:hover) { color: #0b0c0c; }
-.govuk-tag { white-space: nowrap; max-width: none; }
-.govuk-summary-card__title-wrapper { background-color: var(--lg-raise); }
-.govuk-task-list__item--with-link:hover, .govuk-pagination__item:hover,
-.govuk-pagination__next:hover, .govuk-pagination__prev:hover { background: var(--govuk-hover-colour); }
-.govuk-footer { background: var(--govuk-template-background-colour); }
+.lg-header { background: var(--lg-blue); color: #fff; }
+.lg-header__inner { display: flex; align-items: center; justify-content: space-between; min-height: 52px; }
+.lg-header__brand { color: #fff; font-weight: 700; font-size: 1.5rem; text-decoration: none; letter-spacing: 0.01em; padding: 8px 0; }
+.lg-header__brand:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.15em; }
+.lg-header__brand:focus, .lg-header__link:focus { outline: none; }
+.lg-header__brand:focus-visible, .lg-header__link:focus-visible { outline: 3px solid transparent; outline-offset: -3px; color: var(--lg-ink); background: #fd0; box-shadow: inset 0 -4px var(--lg-ink), -6px 0 #fd0, 6px 0 #fd0; text-decoration: none; }
+.lg-header__link { color: #fff; font-size: 1rem; font-weight: 700; text-decoration: none; padding: 12px 0; }
+.lg-header__link:hover { text-decoration: underline; }
+.lg-header__link--active { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.3em; }
 
-
-/* ---------------------------------------------------------------- header (loci)
-   GOV.UK's homepage header is not part of govuk-frontend: rebuilt here as a
-   blue bar, a yellow Menu button when open, and a grey panel beneath. */
-.lg-header { background: #1d70b8; }
-.lg-header__inner { display: flex; align-items: stretch; justify-content: space-between; min-height: 58px; }
-.lg-header__brand {
-  display: flex; align-items: center; color: #fff; text-decoration: none;
-  font-weight: 700; font-size: 1.875rem; line-height: 1; letter-spacing: -0.01em;
-}
-.lg-header__brand:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 3px; }
-.lg-header__brand:focus { background: #fd0; color: #0b0c0c; outline: 3px solid transparent; }
-.lg-header__menu {
-  display: flex; align-items: center; gap: 8px; padding: 0 20px; border: 0; cursor: pointer;
-  background: transparent; color: #fff; font-size: 1.125rem; font-weight: 700;
-  border-bottom: 4px solid transparent;
-}
-.lg-header__menu:hover { border-bottom-color: rgba(255, 255, 255, 0.6); }
-.lg-header__menu:focus { background: #fd0; color: #0b0c0c; outline: 3px solid transparent; border-bottom-color: #0b0c0c; }
-.lg-header__menu--open { background: #fd0; color: #0b0c0c; border-bottom-color: #0b0c0c; }
-.lg-header__chev { transition: transform 0.15s ease; }
-.lg-header__menu--open .lg-header__chev { transform: rotate(180deg); }
-
-.lg-menu { background: var(--lg-menu); border-bottom: 1px solid var(--govuk-border-colour); padding: 30px 0 10px; }
-.lg-menu__heading { margin: 0 0 15px; font-size: 1.5rem; font-weight: 700; color: var(--govuk-text-colour); }
-.lg-menu__list { list-style: none; margin: 0 0 20px; padding: 0; }
-.lg-menu__list li { margin-bottom: 15px; }
-.lg-menu__link {
-  font-size: 1.1875rem; font-weight: 700; color: var(--govuk-link-colour);
-  text-decoration: underline; text-underline-offset: 0.1578em;
-}
-.lg-menu__link:hover { color: var(--govuk-link-hover-colour); text-decoration-thickness: 3px; }
-.lg-menu__link:focus { background: #fd0; color: #0b0c0c; outline: 3px solid transparent; box-shadow: 0 -2px #fd0, 0 4px #0b0c0c; text-decoration: none; }
-.lg-menu__desc { display: block; margin-top: 3px; color: var(--govuk-secondary-text-colour); font-size: 1rem; }
-.lg-menu__foot {
-  display: flex; flex-wrap: wrap; gap: 15px 30px; align-items: center; justify-content: space-between;
-  border-top: 1px solid var(--govuk-border-colour); padding: 15px 0 5px;
-}
-.lg-menu__foot .lg-menu__desc { display: inline; }
-.lg-menu__themes { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.lg-menu__theme {
-  border: 2px solid var(--govuk-input-border-colour); background: var(--lg-field); color: var(--govuk-text-colour);
-  padding: 4px 10px; font-size: 1rem; cursor: pointer;
-}
-.lg-menu__theme[aria-pressed="true"] { background: var(--govuk-text-colour); color: var(--govuk-body-background-colour); font-weight: 700; }
-.lg-menu__theme:focus { outline: 3px solid #fd0; outline-offset: 0; }
-
-/* ---------------------------------------------------------------- layout */
-
-.lg-wide-container { max-width: 1600px; margin: 0 15px; }
-@media (min-width: 40.0625em) { .lg-wide-container { margin: 0 30px; } }
-@media (min-width: 1660px) { .lg-wide-container { margin: 0 auto; } }
-
-.lg-title-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 30px; }
-.lg-title-row .govuk-button-group { margin-bottom: 15px; }
-
-.lg-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 15px; margin-bottom: 20px; }
-.lg-filters .govuk-form-group { margin-bottom: 15px; }
-.lg-filters .govuk-input:not([type="date"]) { width: 16em; }
-.lg-filters .govuk-button { margin-bottom: 15px; }
-
-.lg-inline-form { display: inline; margin: 0; }
-.lg-link-button {
-  background: none; border: 0; padding: 0; cursor: pointer; font-size: inherit;
-  color: var(--govuk-link-colour); text-decoration: underline; text-underline-offset: 0.1578em;
-}
-.lg-link-button:hover { color: var(--govuk-link-hover-colour); text-decoration-thickness: 3px; }
-.lg-link-button:focus { background: #fd0; color: #0b0c0c; outline: 3px solid transparent; box-shadow: 0 -2px #fd0, 0 4px #0b0c0c; text-decoration: none; }
-.lg-link--warning, .lg-link--warning:visited { color: var(--govuk-error-colour); }
-
-.lg-actions { white-space: nowrap; }
-.lg-actions > * + * { margin-left: 15px; }
-.lg-muted { color: var(--govuk-secondary-text-colour); }
-.lg-nowrap { white-space: nowrap; }
-.lg-code { font-family: var(--lg-mono); font-size: 0.9em; background: var(--lg-raise); padding: 1px 4px; }
-
-.lg-button--small { font-size: 1rem; padding: 4px 8px 3px; margin-bottom: 0; }
-.lg-select--small { min-width: 0; max-width: 100%; height: 34px; padding: 2px 4px; font-size: 1rem; }
-
-.lg-side-form .govuk-select { width: 100%; }
-
-.lg-counts__row { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 10px; }
-.lg-counts__link { text-decoration: none; }
-.lg-counts__link:hover .govuk-tag { text-decoration: underline; }
-.lg-counts__n { font-weight: 700; }
-
-/* ---------------------------------------------------------------- journal */
-
-.lg-day { margin-bottom: 30px; }
-.lg-entry-list li { margin-bottom: 15px; }
-.lg-entry-list .govuk-body-s { margin: 2px 0 0; }
-.lg-stays li { margin-bottom: 15px; }
-
-.lg-timeline { list-style: none; margin: 0 0 30px; padding: 0 0 0 15px; border-left: 3px solid var(--govuk-border-colour); }
-.lg-timeline__item { margin-bottom: 15px; }
-.lg-timeline__item p { margin: 0; }
-.lg-timeline__when { margin-bottom: 2px !important; }
-
-/* Rendered Markdown in GOV.UK type. */
-.lg-prose { font-size: 1.1875rem; line-height: 1.3158; color: var(--govuk-text-colour); overflow-wrap: anywhere; }
-.lg-prose > :first-child { margin-top: 0; }
-.lg-prose p, .lg-prose ul, .lg-prose ol, .lg-prose pre, .lg-prose blockquote, .lg-prose table { margin: 0 0 20px; }
-.lg-prose ul, .lg-prose ol { padding-left: 20px; }
-.lg-prose li { margin-bottom: 5px; }
-.lg-prose li > input[type="checkbox"] { margin-right: 6px; }
-.lg-prose h1, .lg-prose h2 { font-size: 1.5rem; margin: 30px 0 15px; }
-.lg-prose h3, .lg-prose h4 { font-size: 1.1875rem; margin: 20px 0 10px; }
-.lg-prose code { font-family: var(--lg-mono); font-size: 0.9em; background: var(--lg-raise); padding: 1px 4px; }
-.lg-prose pre { background: var(--lg-raise); padding: 15px; overflow-x: auto; }
-.lg-prose pre code { background: none; padding: 0; }
-.lg-prose blockquote { margin-left: 0; padding: 0 0 0 15px; border-left: 5px solid var(--govuk-border-colour); }
-.lg-prose table { border-collapse: collapse; }
-.lg-prose th, .lg-prose td { border-bottom: 1px solid var(--govuk-border-colour); padding: 8px 20px 8px 0; text-align: left; }
-.lg-prose hr { border: 0; border-top: 1px solid var(--govuk-border-colour); margin: 30px 0; }
-.govuk-summary-card .lg-prose > :last-child { margin-bottom: 0; }
-
-/* ---------------------------------------------------------------- task board */
-
-.lg-board {
-  display: grid; grid-template-columns: repeat(var(--lg-cols, 6), minmax(180px, 1fr)) minmax(150px, 0.6fr);
-  gap: 15px; overflow-x: auto; padding-bottom: 15px; align-items: start;
-  /* Holds the cards' visually hidden labels, which would otherwise widen the page. */
-  position: relative;
-}
-.lg-column { background: var(--lg-column); border: 1px solid var(--govuk-border-colour); padding: 10px; }
-.lg-column__title { display: flex; justify-content: space-between; align-items: center; margin: 0 0 10px; font-size: 1rem; }
-.lg-column__count { font-weight: 700; color: var(--govuk-secondary-text-colour); }
-.lg-column__list { list-style: none; margin: 0; padding: 0; min-height: 60px; }
-.lg-column__list--over { outline: 3px dashed var(--govuk-border-colour); outline-offset: 2px; }
-.lg-column__more, .lg-column__add { margin: 10px 0 0; }
-
-.lg-card {
-  background: var(--lg-card); border: 1px solid var(--govuk-border-colour); padding: 10px;
-  margin-bottom: 10px; cursor: grab;
-}
-.lg-card:hover { border-color: var(--govuk-input-border-colour); }
-.lg-card--dragging { opacity: 0.4; }
-.lg-card__title { font-weight: 700; display: block; }
-.lg-card__meta { display: flex; flex-wrap: wrap; gap: 5px 10px; align-items: center; margin-top: 8px; font-size: 1rem; }
-.lg-card__meta .govuk-tag { font-size: 0.875rem; }
-.lg-card__timeline { color: var(--govuk-secondary-text-colour); }
-.lg-card__due { margin: 8px 0 0; font-size: 1rem; color: var(--govuk-secondary-text-colour); }
-.lg-card__due--overdue { color: var(--govuk-error-colour); font-weight: 700; }
-.lg-card__move { display: flex; gap: 5px; align-items: center; margin-top: 10px; }
-/* With JS the cards drag; the form stays for keyboard users, shown on focus. */
-.js-enabled .lg-card__move { display: none; }
-.js-enabled .lg-card:focus-within .lg-card__move { display: flex; }
-
-.lg-table .govuk-tag { white-space: nowrap; }
-
-/* ---------------------------------------------------------------- popup */
-
-.lg-dialog {
-  width: min(900px, calc(100vw - 30px)); max-height: calc(100vh - 60px);
-  padding: 0; border: 5px solid var(--govuk-text-colour); overflow-y: auto;
-  background: var(--govuk-body-background-colour); color: var(--govuk-text-colour);
-}
-.lg-dialog::backdrop { background: rgba(11, 12, 12, 0.6); }
-.lg-dialog__bar {
-  position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 15px;
-  padding: 10px 20px; background: var(--lg-raise); border-bottom: 1px solid var(--govuk-border-colour);
-}
-.lg-dialog__title { font-weight: 700; font-size: 1rem; color: var(--govuk-secondary-text-colour); }
-.lg-dialog__close { font-size: 1.1875rem; font-weight: 700; }
-.lg-dialog__body { padding: 20px 30px 10px; }
-/* The dialog has its own Close; page-level back links would lead away from it. */
-.lg-dialog .govuk-back-link { display: none; }
-.lg-dialog .govuk-grid-column-two-thirds { width: 100%; }
-@media (min-width: 900px) {
-  .lg-dialog .govuk-grid-row:has(> .govuk-grid-column-one-third) > .govuk-grid-column-two-thirds { width: 66.66%; }
-}
-
-/* ---------------------------------------------------------------- forms */
-
-.lg-field-row { display: flex; flex-wrap: wrap; gap: 0 30px; }
-.lg-field-row .govuk-select { min-width: 14em; }
-.lg-checkbox-row { display: flex; flex-wrap: wrap; gap: 0 20px; }
-.lg-checkbox-row .govuk-checkboxes__item { margin-right: 0; }
-.lg-new-domain { margin-top: 15px; }
-.lg-tags { display: inline-flex; flex-wrap: wrap; gap: 5px; }
-.lg-filters__links { margin: 0 0 25px; display: flex; gap: 20px; align-self: flex-end; }
-
-.lg-column--new { border-style: dashed; background: transparent; }
-.lg-column--new .govuk-input { margin-bottom: 10px; }
-
-/* "Use this Mac's current location" sits under the coordinates it fills in. */
-.lg-locate { margin: -15px 0 30px; }
-
-/* ---------------------------------------------------------------- map (after loci) */
-
-.lg-js-only { display: none !important; }
-.js-enabled .lg-js-only { display: block !important; }
-
-.lg-map { height: 420px; margin-bottom: 10px; border: 2px solid var(--govuk-input-border-colour); }
-.lg-map--small { height: 280px; margin-bottom: 20px; }
-/* MapLibre's controls are rounded and translucent; square them off and give
-   them GOV.UK focus, as loci does. */
-.maplibregl-ctrl-group { border-radius: 0 !important; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2) !important; }
-.maplibregl-ctrl-group button { border-radius: 0 !important; }
-.maplibregl-ctrl-group button:focus { background: #fd0 !important; box-shadow: inset 0 0 0 3px #0b0c0c !important; outline: 3px solid transparent; }
-.maplibregl-ctrl-attrib { font-family: "GDS Transport", arial, sans-serif !important; font-size: 0.75rem !important; }
-.maplibregl-ctrl-attrib a { color: #1d70b8; }
-
-/* This Mac, from the helper's last fix. */
-.lg-you {
-  width: 14px; height: 14px; border-radius: 50%; background: #1d70b8;
-  border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(29, 112, 184, 0.25);
-}
-
-.lg-search { position: relative; }
-.lg-search__results {
-  position: absolute; left: 0; right: 0; z-index: 900; margin-top: -2px;
-  background: var(--lg-field); border: 2px solid var(--govuk-input-border-colour); max-height: 260px; overflow-y: auto;
-}
-.lg-search__result {
-  display: block; width: 100%; text-align: left; padding: 10px 12px; cursor: pointer;
-  border: 0; border-bottom: 1px solid var(--govuk-border-colour);
-  background: var(--lg-field); color: var(--govuk-text-colour); font-size: 1rem;
-}
-.lg-search__result:hover { background: var(--govuk-hover-colour); }
-.lg-search__result:focus { background: #fd0; color: #0b0c0c; outline: 3px solid transparent; }
-.lg-search__status { margin: 5px 0 0; min-height: 1.25em; }
-
-/* ---------------------------------------------------------------- Today
-   A blue masthead like the GOV.UK homepage's, then headline numbers. Values
-   stay in text colour; an overdue count gets a labelled red tag, never red
-   digits alone. */
-
-.lg-masthead { background: #1d70b8; color: #fff; padding: 30px 0 20px; }
-.lg-masthead__date { margin: 0 0 5px; font-size: 1.1875rem; color: #d2e2f1; }
-.lg-masthead__title { margin: 0 0 15px; font-size: 3rem; line-height: 1.04; font-weight: 700; color: #fff; }
-.lg-masthead__lede { margin: 0 0 25px; font-size: 1.5rem; line-height: 1.25; max-width: 40em; }
-.lg-masthead .govuk-button { margin-bottom: 15px; }
-@media (max-width: 40.0525em) {
-  .lg-masthead__title { font-size: 2rem; }
-  .lg-masthead__lede { font-size: 1.1875rem; }
-}
-
-.lg-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px 30px; margin: 10px 0 40px; }
-.lg-stat {
-  display: flex; flex-direction: column; gap: 5px; padding-top: 15px;
-  border-top: 5px solid var(--govuk-brand-colour); color: var(--govuk-text-colour); text-decoration: none;
-}
-.lg-stat--alert { border-top-color: var(--govuk-error-colour); }
-.lg-stat__label { font-size: 1.1875rem; font-weight: 700; color: var(--govuk-link-colour); text-decoration: underline; text-underline-offset: 0.1578em; }
-.lg-stat:hover .lg-stat__label { color: var(--govuk-link-hover-colour); text-decoration-thickness: 3px; }
-.lg-stat__value { font-size: 3rem; font-weight: 700; line-height: 1.1; }
-.lg-stat__note { font-size: 1rem; color: var(--govuk-secondary-text-colour); }
-.lg-stat .govuk-tag { align-self: flex-start; }
-.lg-stat:focus { outline: 3px solid transparent; background: #fd0; box-shadow: 0 -2px #fd0, 0 4px #0b0c0c; }
-.lg-stat:focus .lg-stat__label, .lg-stat:focus .lg-stat__value, .lg-stat:focus .lg-stat__note { color: #0b0c0c; }
-
-/* ---------------------------------------------------------------- goals
-   A checklist in GOV.UK's checkbox style. Each tick is a form button, so it
-   works without JS; the box is drawn on the button itself. */
-
-.lg-goals { list-style: none; margin: 0 0 20px; padding: 0; border-top: 1px solid var(--govuk-border-colour); }
-.lg-goal {
-  display: flex; align-items: flex-start; gap: 15px; padding: 10px 0;
-  border-bottom: 1px solid var(--govuk-border-colour);
-}
-.lg-goal__toggle { margin: 0; flex: none; }
-.lg-goal__check {
-  position: relative; width: 32px; height: 32px; margin: 0; padding: 0; cursor: pointer;
-  border: 2px solid var(--govuk-input-border-colour); background: var(--lg-field);
-}
-.lg-goal__check:focus { outline: 3px solid transparent; box-shadow: 0 0 0 3px #fd0; }
-.lg-goal__check:hover { box-shadow: 0 0 0 3px var(--govuk-hover-colour); }
-.lg-goal__check:focus:hover { box-shadow: 0 0 0 3px #fd0; }
-/* The tick, as on govuk-checkboxes. */
-.lg-goal--done .lg-goal__check::after {
-  content: ""; position: absolute; top: 7px; left: 6px; width: 14px; height: 6px;
-  border: solid var(--govuk-text-colour); border-width: 0 0 4px 4px; transform: rotate(-45deg);
-}
-.lg-goal__body { flex: 1; min-width: 0; padding-top: 4px; }
-.lg-goal__title { display: block; font-size: 1.1875rem; overflow-wrap: anywhere; }
-.lg-goal--done .lg-goal__title { text-decoration: line-through; color: var(--govuk-secondary-text-colour); }
-.lg-goal__meta { display: flex; flex-wrap: wrap; gap: 5px 10px; align-items: center; margin-top: 5px; font-size: 1rem; }
-.lg-goal__meta .govuk-tag { font-size: 0.875rem; }
-.lg-goal__change { flex: none; padding-top: 6px; font-size: 1rem; }
-
-.lg-goal-add .govuk-select { max-width: 16em; }
-.lg-day-goals { margin-bottom: 30px; }
-
-.lg-carry { border-left: 5px solid var(--govuk-border-colour); padding: 0 0 5px 15px; margin-bottom: 30px; }
-.lg-carry__list li { margin-bottom: 8px; }
-.lg-carry .govuk-button { margin-bottom: 10px; }
-
-/* ---------------------------------------------------------------- calendar */
-
-.lg-cal { width: 100%; table-layout: fixed; border-collapse: collapse; margin-bottom: 30px; }
-.lg-cal__weekday {
-  padding: 0 0 8px; text-align: left; font-size: 1rem; font-weight: 700;
-  color: var(--govuk-secondary-text-colour);
-}
-.lg-cal__day { height: 110px; padding: 0; vertical-align: top; border: 1px solid var(--govuk-border-colour); background: var(--lg-card); }
-.lg-cal__day--other { background: transparent; }
-.lg-cal__day--other .lg-cal__num { color: var(--govuk-secondary-text-colour); font-weight: 400; }
-.lg-cal__day--today { box-shadow: inset 0 0 0 3px var(--govuk-brand-colour); }
-.lg-cal__link {
-  display: flex; flex-direction: column; gap: 5px; height: 100%; min-height: 110px; box-sizing: border-box;
-  padding: 8px; color: var(--govuk-text-colour); text-decoration: none; font-size: 1rem;
-}
-.lg-cal__link:hover { background: var(--govuk-hover-colour); }
-.lg-cal__link:focus { outline: 3px solid transparent; background: #fd0; color: #0b0c0c; box-shadow: inset 0 -4px #0b0c0c; }
-.lg-cal__link:focus * { color: #0b0c0c !important; }
-.lg-cal__num { display: flex; align-items: center; justify-content: space-between; gap: 5px; font-weight: 700; font-size: 1.1875rem; }
-.lg-cal__today {
-  font-size: 0.875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em;
-  color: var(--govuk-brand-colour);
-}
-.lg-cal__goals { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font-weight: 700; }
-.lg-cal__meter { display: block; width: 100%; height: 6px; background: var(--govuk-border-colour); }
-.lg-cal__meter > span { display: block; height: 100%; background: var(--govuk-brand-colour); }
-.lg-cal__goals--done .lg-cal__meter > span { background: var(--govuk-success-colour, #00703c); }
-.lg-cal__note { color: var(--govuk-secondary-text-colour); font-size: 0.875rem; }
-.lg-cal__due { color: var(--govuk-text-colour); }
-.lg-cal__day--past .lg-cal__due { color: var(--govuk-error-colour); font-weight: 700; }
-
-@media (max-width: 40.0525em) {
-  .lg-cal__day, .lg-cal__link { height: 70px; min-height: 70px; }
-  .lg-cal__link { padding: 4px; gap: 3px; }
-  .lg-cal__num { font-size: 1rem; }
-  .lg-cal__today, .lg-cal__label { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .lg-cal__goals, .lg-cal__note { font-size: 0.75rem; }
-}
-
-/* ---------------------------------------------------------------- tab bar
-   On a phone the service navigation becomes a bar along the bottom of the
-   screen, within reach of a thumb, as in a native app. */
+.lg-nav { border-bottom: 1px solid var(--lg-rule); background: var(--lg-wash); }
+.lg-nav__list { list-style: none; margin: 0; padding: 0; display: flex; gap: 30px; }
+.lg-nav__item { margin: 0; }
+.lg-nav__link { display: block; padding: 14px 0 10px; border-bottom: 4px solid transparent; font-size: 1.1875rem; font-weight: 700; color: var(--lg-blue); text-decoration: none; }
+.lg-nav__link:hover { color: #003078; text-decoration: underline; text-decoration-thickness: 2px; }
+.lg-nav__link:focus { outline: none; }
+.lg-nav__link:focus-visible { outline: 3px solid transparent; outline-offset: -3px; color: var(--lg-ink); background: #fd0; border-bottom-color: var(--lg-ink); box-shadow: -8px 0 #fd0, 8px 0 #fd0; text-decoration: none; }
+.lg-nav__item--active .lg-nav__link { color: var(--lg-ink); border-bottom-color: var(--lg-blue); }
 
 .lg-tabbar { display: none; }
 
-/* ---------------------------------------------------------------- phones
-   Below govuk-frontend's tablet breakpoint (641px). */
+.govuk-main-wrapper { padding-top: 30px; }
 
-@media (max-width: 40.0525em) {
-  .govuk-service-navigation { display: none; }
-  .lg-tabbar {
-    display: block; position: fixed; z-index: 1000; left: 0; right: 0; bottom: 0;
-    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-    background: var(--govuk-body-background-colour); border-top: 1px solid var(--govuk-border-colour);
-  }
-  .lg-tabbar__list { display: flex; margin: 0; padding: 0; list-style: none; }
-  .lg-tabbar__list li { flex: 1 1 0; min-width: 0; }
-  .lg-tabbar__link {
-    display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 56px; box-sizing: border-box;
-    padding: 7px 2px 6px; border-top: 4px solid transparent; margin-top: -1px;
-    font-size: 0.8125rem; line-height: 1.2; text-decoration: none; color: var(--govuk-secondary-text-colour);
-    -webkit-tap-highlight-color: transparent;
-  }
-  .lg-tabbar__link--active { border-top-color: var(--govuk-link-colour); color: var(--govuk-link-colour); font-weight: 700; }
-  .lg-tabbar__link:focus { outline: 3px solid transparent; background: #fd0; color: #0b0c0c; border-top-color: #0b0c0c; }
-  /* Room for the bar, so it never covers the end of the page. */
-  .govuk-template__body { padding-bottom: calc(57px + env(safe-area-inset-bottom)); }
+.lg-muted { color: var(--lg-quiet); }
+.lg-nowrap { white-space: nowrap; }
+.lg-break { overflow-wrap: anywhere; }
+.lg-ref { font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; white-space: nowrap; }
+.lg-count { color: var(--lg-quiet); font-weight: 400; }
+.lg-code { font-family: var(--lg-mono); font-size: 0.875em; background: var(--lg-raise); padding: 1px 4px; overflow-wrap: anywhere; }
+.lg-js-only { display: none; }
+.js-enabled .lg-js-only { display: inline-block; }
 
-  /* No footer: the Menu has its links, and the tab bar is the end of the
-     page. Without JS the Menu cannot open, so its links stay, alone. */
-  .js-enabled .govuk-footer { display: none; }
-  .govuk-footer { padding-top: 20px; padding-bottom: 20px; }
+.lg-inline-form { display: inline; margin: 0; }
+.lg-link-button { background: none; border: 0; padding: 0; margin: 0; font: inherit; font-size: 1rem; color: var(--lg-blue); text-decoration: underline; text-underline-offset: 0.1578em; cursor: pointer; }
+.lg-link-button:hover { color: #003078; text-decoration-thickness: 3px; }
+.lg-link-button:focus { outline: none; }
+.lg-link-button:focus-visible { outline: 3px solid transparent; color: var(--lg-ink); background: #fd0; box-shadow: 0 -2px #fd0, 0 4px var(--lg-ink); text-decoration: none; }
+.lg-small-action { font-size: 1rem; }
+.lg-button-small { margin-bottom: 0; padding: 6px 12px 5px; font-size: 1rem; width: auto; }
+.govuk-button-group { align-items: flex-start; }
+.govuk-button-group .govuk-link { align-self: center; }
 
-  .lg-header { padding-top: env(safe-area-inset-top); }
-  .lg-header__inner { min-height: 50px; }
-  .lg-header__brand { font-size: 1.5rem; }
-  .lg-header__menu { padding: 0 12px; }
-  .lg-menu { padding-top: 20px; }
-  .lg-menu__list li { margin-bottom: 12px; }
+.lg-section { margin-top: 45px; padding-top: 15px; border-top: 1px solid var(--lg-rule); }
 
-  .govuk-main-wrapper { padding-top: 20px; padding-bottom: 30px; }
-  .govuk-heading-l { margin-bottom: 15px; }
+.lg-quick { margin-bottom: 30px; }
+.lg-quick__row { display: flex; gap: 10px; align-items: flex-start; }
+.lg-quick__row .govuk-input { flex: 1 1 auto; min-width: 0; }
+.lg-quick__button { margin-bottom: 0; flex: none; width: auto; }
+.lg-quick__more { margin: 10px 0 0; }
+.lg-h1-count { margin-bottom: 10px; }
 
-  /* Title, then its buttons side by side underneath. */
-  .lg-title-row { display: block; }
-  .lg-title-row .govuk-button-group { display: flex; flex-direction: row; flex-wrap: wrap; gap: 10px; margin: 0 0 20px; }
-  .lg-title-row .govuk-button-group .govuk-button { width: auto; margin: 0; }
 
-  /* Filters two to a row. A text box gets the whole row; a form with one
-     field puts its button beside it. */
-  .lg-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; align-items: end; }
-  .lg-filters > * { min-width: 0; }
-  .lg-filters .govuk-form-group:has(.govuk-input:not([type="date"])),
-  .lg-filters > .govuk-button, .lg-filters__links { grid-column: 1 / -1; }
-  .lg-filters .govuk-input:not([type="date"]), .lg-filters .govuk-select, .lg-filters .govuk-input[type="date"] { width: 100%; min-width: 0; }
-  .lg-filters:not(:has(> .govuk-form-group ~ .govuk-form-group)) { grid-template-columns: minmax(0, 1fr) auto; }
-  .lg-filters:not(:has(> .govuk-form-group ~ .govuk-form-group)) > * { grid-column: auto; }
-  .lg-filters:not(:has(> .govuk-form-group ~ .govuk-form-group)) > .govuk-button { width: auto; }
-  .lg-filters:not(:has(> .govuk-form-group ~ .govuk-form-group)) > .lg-filters__links { grid-column: 1 / -1; }
-  .lg-filters__links { margin: 0 0 15px; }
+.lg-casehead { margin-bottom: 20px; }
+.lg-casehead__ref { margin: 0 0 10px; font-size: 1.1875rem; color: var(--lg-quiet); }
+.lg-casehead__ref .lg-ref { color: var(--lg-ink); }
+.lg-casehead__title { margin-bottom: 10px; overflow-wrap: anywhere; }
+.lg-casehead__tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0; font-size: 1.1875rem; }
+.lg-casehead__kind { color: var(--lg-quiet); }
+.lg-casehead__actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; margin: 10px 0 0; }
+.lg-casehead__actions .lg-inline-form { display: inline; }
 
-  /* Tables marked lg-stack become one block per row: the first cell as its
-     heading, the rest as label and value pairs. */
-  .lg-stack, .lg-stack tbody, .lg-stack tr, .lg-stack td { display: block; }
-  .lg-stack thead { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .lg-stack .govuk-table__row { padding: 12px 0; border-bottom: 1px solid var(--govuk-border-colour); }
-  .lg-stack .govuk-table__cell { position: relative; padding: 3px 0; border: 0; text-align: left; white-space: normal; }
-  .lg-stack .govuk-table__cell:first-child { font-weight: 700; padding-bottom: 6px; }
-  .lg-stack .govuk-table__cell:empty { display: none; }
-  .lg-stack .govuk-table__cell[data-label] { padding-left: 7em; }
-  .lg-stack .govuk-table__cell[data-label]::before {
-    content: attr(data-label); position: absolute; left: 0; font-weight: 400; color: var(--govuk-secondary-text-colour);
-  }
-  .lg-stack .lg-tags { display: flex; flex-wrap: wrap; gap: 5px; }
-  .lg-stack .lg-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; }
-  .lg-stack .lg-actions > * + * { margin-left: 0; }
-  .lg-stack .lg-actions .lg-link-button, .lg-stack .lg-actions > .govuk-link { padding: 4px 0; }
+.lg-status { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 30px; padding: 15px; background: var(--lg-wash); border-left: 5px solid var(--lg-blue); }
+.lg-status__label { font-weight: 700; margin-right: 5px; }
+.lg-status .govuk-button { margin: 0; }
+.lg-status__group { display: flex; flex-wrap: wrap; gap: 10px; }
+.lg-status__group + .lg-status__group { padding-left: 12px; border-left: 1px solid var(--lg-rule); }
+.lg-statuses .lg-kinds__rename { flex-wrap: wrap; }
+.lg-catselect { width: auto; min-width: 8em; }
+.lg-addstatus { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 15px; }
 
-  /* Today: headline numbers two to a row. */
-  .lg-masthead { padding: 20px 0 10px; }
-  .lg-masthead .govuk-button { margin-bottom: 10px; }
-  .lg-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 15px; margin-bottom: 30px; }
-  .lg-stat { padding-top: 10px; }
-  .lg-stat__label { font-size: 1rem; }
-  .lg-stat__value { font-size: 2.25rem; }
-  .lg-stat__note { font-size: 0.875rem; }
+.lg-summary { margin-bottom: 30px; }
+.lg-summary .govuk-summary-list__key { width: 30%; }
+.lg-summary .govuk-summary-list__value { overflow-wrap: anywhere; }
+.lg-inline-edit .govuk-form-group { margin-bottom: 15px; }
+.lg-inline-edit .govuk-button-group, [data-edit] .govuk-button-group { margin-bottom: 0; align-items: center; }
+[data-edit] .govuk-button-group .govuk-link { margin-bottom: 0; }
+.lg-inline-edit .govuk-input:not(.govuk-input--width-10) { width: 100%; }
 
-  /* Task board: one column per screen, swiped sideways, with the next one
-     peeking in so it is clear there is more. */
-  .lg-board {
-    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 85%;
-    gap: 10px; margin: 0 -15px; padding: 0 15px 15px; scroll-snap-type: x mandatory; scroll-padding: 0 15px;
-    overscroll-behavior-x: contain;
-  }
-  .lg-column { scroll-snap-align: start; }
-  .lg-card { cursor: auto; }
+.lg-text-section { margin-bottom: 25px; }
+.lg-text-section__head { display: flex; align-items: baseline; justify-content: space-between; gap: 15px; }
+.lg-text-section__head .govuk-heading-s { margin-bottom: 10px; }
+.lg-text-section .lg-muted { margin-bottom: 0; }
 
-  .lg-goal__check { width: 36px; height: 36px; }
-  .lg-goal--done .lg-goal__check::after { top: 9px; left: 8px; }
-  .lg-goal__body { padding-top: 6px; }
+.lg-prose { font-size: 1.1875rem; line-height: 1.4; color: var(--lg-ink); overflow-wrap: anywhere; }
+.lg-prose > :first-child { margin-top: 0; }
+.lg-prose > :last-child { margin-bottom: 0; }
+.lg-prose p, .lg-prose ul, .lg-prose ol, .lg-prose pre, .lg-prose blockquote, .lg-prose table { margin: 0 0 15px; }
+.lg-prose ul, .lg-prose ol { padding-left: 25px; }
+.lg-prose li { margin-bottom: 5px; }
+.lg-prose h1, .lg-prose h2, .lg-prose h3, .lg-prose h4 { font-size: 1.1875rem; margin: 20px 0 10px; }
+.lg-prose code { font-family: var(--lg-mono); font-size: 0.85em; background: var(--lg-raise); padding: 1px 4px; }
+.lg-prose pre { background: var(--lg-raise); border-left: 4px solid var(--lg-rule); padding: 12px 15px; overflow-x: auto; -webkit-overflow-scrolling: touch; overflow-wrap: normal; white-space: pre; max-width: 100%; }
+.lg-prose pre code { background: none; padding: 0; font-size: 0.8125rem; line-height: 1.5; }
+.lg-prose blockquote { margin-left: 0; padding-left: 15px; border-left: 5px solid var(--lg-rule); color: var(--lg-quiet); }
+.lg-prose table { border-collapse: collapse; display: block; overflow-x: auto; }
+.lg-prose th, .lg-prose td { border-bottom: 1px solid var(--lg-rule); padding: 6px 15px 6px 0; text-align: left; font-size: 1rem; }
+.lg-prose a { overflow-wrap: anywhere; }
 
-  .lg-map { height: 300px; }
-  .lg-map--small { height: 220px; }
+.lg-chron { margin-bottom: 20px; table-layout: fixed; }
+.lg-chron__when { width: 11em; color: var(--lg-quiet); font-variant-numeric: tabular-nums; }
+.lg-chron td.lg-chron__when { color: var(--lg-ink); }
+.lg-chron__time { color: var(--lg-quiet); }
+.lg-chron__entry { overflow-wrap: anywhere; min-width: 0; }
+.lg-chron__entry .lg-prose { font-size: 1.1875rem; }
+.lg-chron__entry .lg-inline-form { display: block; margin-top: 6px; }
+.lg-chron__system { color: var(--lg-quiet); }
+.lg-chron__row--new td { background: #fff7bf; transition: background 2s; }
 
-  /* Popups fill the screen. */
-  .lg-dialog {
-    width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; border: 0;
-  }
-  .lg-dialog__bar { padding: calc(10px + env(safe-area-inset-top)) 15px 10px; }
-  .lg-dialog__body { padding: 15px 15px calc(20px + env(safe-area-inset-bottom)); }
+.lg-note { margin-bottom: 10px; }
+.lg-note .govuk-form-group { margin-bottom: 15px; }
+.lg-note__when { margin-bottom: 20px; }
+.lg-textarea { min-height: 5em; resize: vertical; }
 
-  .lg-prose table { display: block; overflow-x: auto; }
+.lg-links { list-style: none; margin: 0 0 25px; padding: 0; border-top: 1px solid var(--lg-light-rule); }
+.lg-links__item { display: grid; grid-template-columns: 8.5em 1fr auto; column-gap: 15px; row-gap: 2px; padding: 12px 0; border-bottom: 1px solid var(--lg-light-rule); align-items: baseline; }
+.lg-links__type { grid-row: 1 / span 2; font-size: 0.875rem; font-weight: 700; color: var(--lg-quiet); text-transform: uppercase; letter-spacing: 0.04em; }
+.lg-links__title { font-size: 1.1875rem; font-weight: 700; overflow-wrap: anywhere; grid-column: 2; }
+.lg-links__detail { grid-column: 2; font-size: 1rem; color: var(--lg-quiet); overflow-wrap: anywhere; }
+.lg-links__url { display: none; }
+.lg-links__remove { grid-column: 3; grid-row: 1; }
+
+.lg-addlink { margin-bottom: 10px; }
+.lg-addlink__title { margin-bottom: 5px; }
+.lg-addlink__fields { display: flex; gap: 20px; flex-wrap: wrap; }
+.lg-addlink__url { flex: 2 1 320px; }
+.lg-addlink__label { flex: 1 1 200px; }
+.lg-addlink .govuk-input { width: 100%; }
+
+.lg-enclosures { margin-bottom: 15px; }
+.lg-enclosures li { overflow-wrap: anywhere; }
+.lg-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-bottom: 25px; }
+.lg-thumbs__item { display: block; border: 1px solid var(--lg-rule); background: var(--lg-raise); aspect-ratio: 3 / 4; overflow: hidden; }
+.lg-thumbs__item img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.lg-thumbs__item:focus { outline: 3px solid #fd0; outline-offset: 0; box-shadow: 0 0 0 7px var(--lg-ink); }
+.lg-upload { margin-bottom: 30px; }
+.lg-upload .govuk-file-upload { max-width: 100%; }
+
+.lg-danger { margin-top: 45px; }
+
+.lg-radios .govuk-radios__item { margin-right: 15px; }
+
+.lg-searchform { margin-bottom: 20px; }
+.lg-searchform__filters { display: flex; gap: 20px; flex-wrap: wrap; }
+.lg-searchform__filters .govuk-form-group { margin-bottom: 15px; }
+
+.lg-now { margin-top: 0; }
+.lg-now__end { margin: 10px 0 0; }
+.lg-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 20px; }
+.lg-hours { margin-bottom: 0; }
+
+.lg-visits { list-style: none; margin: 0 0 25px; padding: 0; border-top: 1px solid var(--lg-light-rule); }
+.lg-visits__item { display: grid; grid-template-columns: minmax(8em, 1fr) 2fr 7em auto; gap: 4px 15px; padding: 10px 0; border-bottom: 1px solid var(--lg-light-rule); align-items: baseline; font-size: 1.1875rem; }
+.lg-visits__place { font-weight: 700; overflow-wrap: anywhere; }
+.lg-visits__dur { color: var(--lg-quiet); font-variant-numeric: tabular-nums; }
+
+.lg-places { list-style: none; margin: 0 0 25px; padding: 0; }
+.lg-places__item { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 15px; padding: 10px 0; border-bottom: 1px solid var(--lg-light-rule); }
+.lg-places__form { display: flex; gap: 10px; flex: 1 1 280px; max-width: 560px; }
+.lg-places__form .govuk-input { flex: 1; min-width: 0; }
+
+.lg-kinds { margin-bottom: 15px; }
+.lg-kinds__rename { display: flex; gap: 10px; align-items: center; }
+.lg-kinds__rename .govuk-input { max-width: 14em; }
+.lg-kinds__actions { white-space: nowrap; text-align: right; }
+.lg-kinds__actions .lg-link-button { margin-left: 12px; }
+.lg-kinds__unit { display: none; }
+
+.lg-token { background: var(--lg-wash); color: var(--lg-ink); text-align: left; border: 5px solid var(--lg-blue); padding: 20px; margin-bottom: 20px; }
+.lg-token__value { margin: 0; font-family: var(--lg-mono); font-size: 1.1875rem; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+
+
+.govuk-width-container { max-width: 1200px; }
+@media (min-width: 641px) { .govuk-width-container { margin-left: 30px; margin-right: 30px; } }
+@media (min-width: 1260px) { .govuk-width-container { margin-left: auto; margin-right: auto; } }
+.lg-measure { max-width: 960px; }
+.lg-header { padding-top: env(safe-area-inset-top); }
+
+.lg-today { display: flex; flex-direction: column; }
+.lg-today__main, .lg-today__aside, .lg-today__side { display: contents; }
+.lg-today__goals { order: 1; }
+.lg-today .lg-quick { order: 2; }
+.lg-pending { order: 3; }
+.lg-today__notes { order: 4; }
+.lg-today__cal { order: 5; }
+
+.lg-goalbox { margin-bottom: 35px; }
+.lg-goalbox__head, .lg-daysec__head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 15px; margin-bottom: 10px; }
+.lg-goalbox__title { margin: 0; }
+.lg-goalbox__date { color: var(--lg-quiet); font-size: 1.1875rem; }
+.lg-goalbox__empty { margin-bottom: 10px; }
+.lg-goalcount { margin-left: auto; color: var(--lg-quiet); font-size: 1rem; font-variant-numeric: tabular-nums; }
+.lg-goals { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--lg-light-rule); }
+.lg-goal { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; column-gap: 8px; padding: 2px 0; border-bottom: 1px solid var(--lg-light-rule); }
+.lg-goal__tickform { margin: 0; }
+.lg-tick { width: 44px; height: 44px; margin: 0; padding: 0; border: 0; background: none; display: flex; align-items: center; justify-content: center; cursor: pointer; color: transparent; }
+.lg-tick svg { width: 26px; height: 26px; box-sizing: border-box; border: 2px solid var(--lg-ink); background: #fff; padding: 2px; }
+.lg-tick:hover svg { box-shadow: 0 0 0 3px var(--lg-light-rule); }
+.lg-tick:focus { outline: 3px solid transparent; }
+.lg-tick:focus-visible svg { outline: 3px solid #fd0; outline-offset: 0; box-shadow: 0 0 0 5px var(--lg-ink); }
+.lg-goal--done .lg-tick { color: #fff; }
+.lg-goal--done .lg-tick svg { background: #00703c; border-color: #00703c; }
+.lg-goal__body { padding: 8px 0; min-width: 0; }
+.lg-goal__title { display: block; font-size: 1.1875rem; line-height: 1.3; overflow-wrap: anywhere; }
+.lg-goal--done .lg-goal__title { color: var(--lg-quiet); text-decoration: line-through; text-decoration-thickness: 1px; }
+.lg-goal__meta { display: flex; flex-wrap: wrap; gap: 0 10px; margin-top: 2px; font-size: 1rem; color: var(--lg-quiet); }
+.lg-goal__meta:empty { display: none; }
+.lg-goal__case { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.lg-goal__meta { min-width: 0; }
+.lg-goal__casetitle { color: var(--lg-quiet); }
+.lg-goal__actions { display: flex; align-items: center; }
+.lg-goal__remove { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: var(--lg-quiet); text-decoration: none; }
+.lg-goal__remove:hover { color: #d4351c; }
+.lg-goals--earlier .lg-goal__actions .lg-link-button { padding: 10px 0 10px 10px; white-space: nowrap; }
+.lg-addgoal { margin: 12px 0 0; }
+.lg-addgoal__row { display: flex; gap: 10px; align-items: flex-start; }
+.lg-addgoal__input { flex: 1 1 auto; min-width: 0; }
+.lg-addgoal__button { margin: 0; width: auto; flex: none; }
+.lg-earlier { margin-top: 20px; }
+.lg-earlier__summary { display: inline-block; cursor: pointer; color: var(--lg-blue); font-size: 1.1875rem; text-decoration: underline; text-underline-offset: 0.15em; margin-bottom: 8px; }
+.lg-earlier__summary:focus { outline: none; }
+.lg-earlier__summary:focus-visible { outline: 3px solid transparent; color: var(--lg-ink); background: #fd0; box-shadow: 0 -2px #fd0, 0 4px var(--lg-ink); text-decoration: none; }
+
+.lg-pending { margin-bottom: 30px; }
+.lg-pending__head, .lg-titlerow { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 5px 15px; }
+.lg-pending__title { margin-bottom: 12px; }
+.lg-pending__closed { margin-top: 15px; }
+.lg-filters { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 24px; margin-bottom: 12px; }
+.lg-filters .lg-chips { margin-bottom: 8px; }
+.lg-titlerow .govuk-heading-l { margin-bottom: 20px; }
+.lg-titlerow__button { width: auto; margin-bottom: 20px; }
+
+.lg-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+.lg-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; box-sizing: border-box; padding: 5px 12px; border: 1px solid var(--lg-rule); background: #fff; color: var(--lg-ink); font-size: 1rem; text-decoration: none; white-space: nowrap; }
+.lg-chip:hover { border-color: var(--lg-ink); }
+.lg-chip:focus { outline: none; }
+.lg-chip:focus-visible { outline: 3px solid transparent; background: #fd0; color: var(--lg-ink); box-shadow: inset 0 0 0 2px var(--lg-ink); }
+.lg-chip__n { color: var(--lg-quiet); font-variant-numeric: tabular-nums; }
+.lg-chip--on { background: var(--lg-ink); border-color: var(--lg-ink); color: #fff; }
+.lg-chip--on .lg-chip__n { color: #d8d8d8; }
+
+.lg-group { margin: 0 0 20px; }
+.lg-group__summary { list-style: none; display: flex; align-items: baseline; gap: 10px; padding: 8px 0; border-bottom: 2px solid var(--lg-ink); cursor: pointer; font-size: 1.1875rem; font-weight: 700; }
+.lg-group__summary::-webkit-details-marker { display: none; }
+.lg-group__summary::before { content: ""; flex: none; align-self: center; width: 0; height: 0; border-style: solid; border-width: 7px 0 7px 11px; border-color: transparent transparent transparent currentColor; }
+.lg-group[open] > .lg-group__summary::before { border-width: 11px 7px 0; border-color: currentColor transparent transparent; }
+.lg-group__summary:hover .lg-group__title { text-decoration: underline; }
+.lg-group__summary:focus { outline: none; }
+.lg-group__summary:focus-visible { outline: 3px solid transparent; background: #fd0; box-shadow: 0 4px var(--lg-ink); }
+.lg-group__count { color: var(--lg-quiet); font-weight: 400; font-variant-numeric: tabular-nums; }
+.lg-group__sub { margin-left: auto; color: var(--lg-quiet); font-weight: 400; font-size: 1rem; }
+.lg-group__empty { margin: 10px 0; }
+
+.lg-rows { list-style: none; margin: 0; padding: 0; }
+.lg-row { padding: 9px 0; border-bottom: 1px solid var(--lg-light-rule); }
+.lg-row--head { display: none; }
+.lg-row__title { display: block; font-size: 1.1875rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.lg-row__meta { display: flex; flex-wrap: wrap; align-items: baseline; margin-top: 3px; font-size: 1rem; color: var(--lg-quiet); }
+.lg-row__meta > * + *::before { content: "\00b7"; margin: 0 7px; color: var(--lg-quiet); }
+.lg-row__ref { color: var(--lg-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lg-row__none, .lg-row__activity { display: none; }
+.lg-row__activity.lg-stale { display: inline; }
+.lg-row__status .govuk-tag { font-size: 0.875rem; padding: 1px 6px; }
+.lg-row__snippet { display: block; margin-top: 4px; font-size: 1rem; color: var(--lg-quiet); overflow-wrap: anywhere; }
+.lg-row__snippet mark { background: #fff7bf; color: var(--lg-ink); font-weight: 700; }
+.lg-stale { color: var(--lg-quiet); }
+.lg-row__activity.lg-stale::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-radius: 50%; background: #f47738; vertical-align: middle; }
+
+.lg-kindpick { border: 0; margin: 10px 0 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.lg-kindpick__item { position: relative; display: block; }
+.lg-kindpick__item input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.lg-kindpick__item span { display: inline-flex; align-items: center; min-height: 36px; box-sizing: border-box; padding: 4px 11px; border: 1px solid var(--lg-rule); background: #fff; font-size: 1rem; cursor: pointer; white-space: nowrap; }
+.lg-kindpick__item input:checked + span { background: var(--lg-blue); border-color: var(--lg-blue); color: #fff; font-weight: 700; }
+.lg-kindpick__item input:focus-visible + span { outline: 3px solid #fd0; outline-offset: 0; box-shadow: 0 0 0 5px var(--lg-ink); }
+
+.lg-sidebox { margin-bottom: 30px; padding-top: 15px; border-top: 1px solid var(--lg-rule); }
+.lg-sidebox__title { margin-bottom: 8px; }
+.lg-sidebox__links { display: flex; flex-wrap: wrap; gap: 5px 20px; margin: 10px 0 0; }
+.lg-mininotes { list-style: none; margin: 0; padding: 0; }
+.lg-mininotes li { padding: 7px 0; border-bottom: 1px solid var(--lg-light-rule); overflow-wrap: anywhere; }
+.lg-mininotes--case { margin-bottom: 20px; font-size: 1.1875rem; }
+
+.lg-cal { max-width: 340px; }
+.lg-cal__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.lg-cal__month { font-weight: 700; font-size: 1.1875rem; }
+.lg-cal__nav { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; font-size: 1.75rem; line-height: 1; text-decoration: none; }
+.lg-cal__grid { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.lg-cal__grid th { padding: 2px 0 4px; font-size: 0.875rem; font-weight: 400; color: var(--lg-quiet); text-align: center; }
+.lg-cal__grid td { padding: 1px; text-align: center; }
+.lg-cal__day { position: relative; display: flex; align-items: center; justify-content: center; height: 40px; color: var(--lg-ink); font-size: 1rem; text-decoration: none; font-variant-numeric: tabular-nums; }
+.lg-cal__day:hover { background: var(--lg-wash); text-decoration: underline; }
+.lg-cal__day:focus { outline: none; }
+.lg-cal__day:focus-visible { outline: 3px solid transparent; background: #fd0; color: var(--lg-ink); box-shadow: inset 0 0 0 2px var(--lg-ink); }
+.lg-cal__day--other { color: #8b9297; }
+.lg-cal__day--busy::after { content: ""; position: absolute; bottom: 4px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--lg-blue); }
+.lg-cal__day--today { font-weight: 700; box-shadow: inset 0 0 0 2px var(--lg-blue); }
+.lg-cal__day--selected { background: var(--lg-blue); color: #fff; font-weight: 700; }
+.lg-cal__day--selected:hover { background: #003078; }
+.lg-cal__day--selected::after { background: #fff; }
+
+.lg-split { display: block; }
+.lg-split__side { margin-top: 30px; }
+
+.lg-noteday { margin-bottom: 25px; }
+.lg-noteday__title { margin: 0; padding-bottom: 6px; border-bottom: 1px solid var(--lg-rule); font-size: 1rem; font-weight: 700; }
+.lg-notecard { padding: 10px 0; border-bottom: 1px solid var(--lg-light-rule); }
+.lg-notecard--untitled .lg-notecard__title { font-weight: 400; }
+.lg-notecard__title { margin: 0; font-size: 1.1875rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.lg-notecard__meta { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 3px 0 0; font-size: 1rem; }
+.lg-notecard__meta:empty { display: none; }
+.lg-notecard__excerpt { margin: 4px 0 0; font-size: 1rem; color: var(--lg-quiet); overflow-wrap: anywhere; }
+.lg-fieldrow { display: flex; flex-wrap: wrap; gap: 0 25px; align-items: flex-start; }
+.lg-quietlink { color: inherit; }
+.lg-note-actions { margin-top: 30px; }
+
+.lg-daynav { display: flex; justify-content: space-between; gap: 15px; margin-bottom: 20px; font-size: 1rem; }
+.lg-daynav a { padding: 8px 0; }
+.lg-daysec { margin-bottom: 35px; }
+.lg-daysec__head .govuk-heading-m { margin-bottom: 0; }
+.lg-daysec__head > :last-child:not(:first-child) { margin-left: auto; }
+.lg-dayacts, .lg-dayvisits { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--lg-light-rule); }
+.lg-dayact { padding: 10px 0; border-bottom: 1px solid var(--lg-light-rule); }
+.lg-dayact__title { font-weight: 700; font-size: 1.1875rem; overflow-wrap: anywhere; }
+.lg-dayact__events { list-style: none; margin: 6px 0 0; padding: 0; }
+.lg-dayact__event { display: grid; grid-template-columns: 5em minmax(0, 1fr); gap: 10px; padding: 2px 0; font-size: 1rem; }
+.lg-dayact__time { color: var(--lg-quiet); font-variant-numeric: tabular-nums; }
+.lg-dayact__body { overflow-wrap: anywhere; }
+.lg-dayact__event--status .lg-dayact__body, .lg-dayact__event--opened .lg-dayact__body { color: var(--lg-quiet); }
+.lg-dayvisits li { padding: 9px 0; border-bottom: 1px solid var(--lg-light-rule); font-size: 1.1875rem; }
+
+.lg-board__hint { margin-bottom: 15px; }
+.lg-hint-touch { display: none; }
+.lg-board { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 20px; align-items: start; margin-bottom: 30px; }
+.lg-column { background: var(--lg-raise); padding: 10px; min-height: 120px; container-type: inline-size; }
+.lg-column__title { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 1rem; }
+.lg-column__name { color: var(--lg-quiet); font-weight: 400; }
+.lg-column__count { margin-left: auto; color: var(--lg-quiet); font-variant-numeric: tabular-nums; }
+.lg-column__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; min-height: 40px; }
+.lg-column__list--over { outline: 3px dashed var(--lg-blue); outline-offset: 3px; }
+.lg-column__empty { margin: 0; }
+.lg-column__more { display: flex; flex-wrap: wrap; gap: 4px 15px; margin: 12px 0 0; }
+.lg-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: end; background: #fff; border: 1px solid var(--lg-rule); border-left: 4px solid var(--lg-blue); padding: 8px 10px; }
+.lg-board--live .lg-card { cursor: grab; }
+.lg-column--waiting .lg-card { border-left-color: #f47738; }
+.lg-column--closed .lg-card { border-left-color: #00703c; }
+.lg-card--dragging { opacity: 0.4; }
+.lg-card__title { grid-column: 1 / -1; display: block; font-size: 1rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.lg-card__meta { grid-column: 1; display: flex; flex-wrap: wrap; gap: 0 8px; margin-top: 3px; font-size: 0.875rem; color: var(--lg-quiet); }
+.lg-card__meta .lg-ref { font-weight: 400; color: var(--lg-ink); }
+.lg-card__goal { color: #00703c; font-weight: 700; }
+.lg-card__move { grid-column: 2; display: flex; align-items: center; gap: 6px; margin: 4px 0 0; }
+.lg-card__select { width: auto; min-width: 0; max-width: 7.5em; height: 32px; padding: 0 22px 0 6px; font-size: 1rem; border-width: 1px; background-position: right 4px center; }
+.js-enabled .lg-card__go { display: none; }
+@container (max-width: 280px) {
+  .lg-card { grid-template-columns: minmax(0, 1fr); }
+  .lg-card__meta { grid-column: 1; }
+  .lg-card__move { grid-column: 1; margin-top: 6px; }
+  .lg-card__select { width: 100%; max-width: none; }
 }
 
-/* Cards cannot be dragged on a touch screen: always show the status select,
-   which moves the card as soon as it changes (client/boot.ts). */
+.lg-more { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--lg-rule); }
+.lg-more__link { display: block; padding: 14px 0; border-bottom: 1px solid var(--lg-rule); color: var(--lg-ink); text-decoration: none; }
+.lg-more__text { display: block; font-size: 1.1875rem; font-weight: 700; color: var(--lg-blue); text-decoration: underline; text-underline-offset: 0.15em; }
+.lg-more__hint { display: block; margin-top: 2px; font-size: 1rem; color: var(--lg-quiet); }
+.lg-more__link:hover .lg-more__text { color: #003078; text-decoration-thickness: 3px; }
+.lg-more__link:focus { outline: none; }
+.lg-more__link:focus-visible { outline: 3px solid transparent; background: #fd0; box-shadow: 0 4px var(--lg-ink); }
+.lg-more__link:focus-visible .lg-more__text { color: var(--lg-ink); text-decoration: none; }
+
+.lg-note__foot { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 25px; }
+.lg-note__button { width: auto; margin-bottom: 15px; }
+.lg-note .lg-note__when { margin: 8px 0 15px; }
+.lg-addfields { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-bottom: 25px; font-size: 1rem; }
+.lg-addfields__link { padding: 6px 0; }
+.lg-goalmark { color: #00703c; font-weight: 700; }
+.lg-case-foot { margin-top: 30px; }
+.lg-chron__row--system td { padding-top: 6px; padding-bottom: 6px; font-size: 0.875rem; }
+.lg-chron__row--system .lg-chron__entry, .lg-chron__row--system .lg-chron__system { font-size: 0.875rem; }
+.lg-chron__row--system td.lg-chron__when { color: var(--lg-quiet); }
+.lg-chron__row--note td { padding-top: 12px; padding-bottom: 12px; }
+.lg-written { display: inline-block; color: var(--lg-quiet); font-size: 0.875rem; font-weight: 400; }
+.lg-chron__when .lg-written { display: block; }
+.lg-chron__when .lg-written__sep { display: none; }
+
+.lg-searchform { max-width: 760px; }
+.lg-resultcount { margin-bottom: 10px; }
+.lg-pager { margin-top: 25px; }
+
+
+.lg-reportbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 25px; padding-bottom: 15px; margin-bottom: 30px; border-bottom: 1px solid var(--lg-rule); }
+.lg-reportbar .lg-chips { margin: 0; }
+.lg-reportbar__range { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.lg-reportbar__label { font-size: 1rem; }
+.lg-reportbar__date { width: auto; height: 36px; padding: 2px 6px; font-size: 1rem; border-width: 1px; }
+.lg-reportbar .govuk-button { margin: 0; }
+.lg-doc__ref { margin: 0 0 8px; font-size: 1.1875rem; color: var(--lg-quiet); }
+.lg-doc__ref .lg-ref { color: var(--lg-ink); }
+.lg-doc__title { margin-bottom: 15px; }
+.lg-doc__meta { max-width: 760px; margin-bottom: 30px; }
+.lg-doc__meta .govuk-summary-list__key { width: 25%; }
+.lg-doc__meta .govuk-summary-list__key, .lg-doc__meta .govuk-summary-list__value { padding-top: 6px; padding-bottom: 6px; }
+.lg-doc__contents { margin: 0; padding-left: 20px; }
+.lg-doc__section { margin-bottom: 35px; }
+.lg-doc__h { margin-bottom: 15px; padding-top: 12px; border-top: 2px solid var(--lg-ink); }
+.lg-doc__summary { max-width: 760px; line-height: 1.5; }
+.lg-doctable .govuk-table__header, .lg-doctable .govuk-table__cell { font-size: 1rem; vertical-align: top; padding-right: 15px; }
+.lg-doctable tr > :last-child { padding-right: 0; }
+.lg-doctable__ref { white-space: nowrap; }
+.lg-doctable__case { min-width: 11em; }
+.lg-doctable__case a { font-weight: 700; overflow-wrap: break-word; }
+.lg-doctable__wide { min-width: 12em; }
+.lg-encl { margin-bottom: 20px; }
+.lg-encl__title { margin-bottom: 6px; overflow-wrap: anywhere; }
+.lg-encl__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--lg-light-rule); }
+.lg-encl__item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 20px; padding: 6px 0; border-bottom: 1px solid var(--lg-light-rule); font-size: 1rem; }
+.lg-encl__link { overflow-wrap: anywhere; }
+.lg-encl__label { color: var(--lg-quiet); }
+.lg-doctable .govuk-tag { font-size: 0.875rem; padding: 1px 6px 0; }
+.lg-encl__case { color: var(--lg-quiet); overflow-wrap: anywhere; }
+.lg-goalline { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 16px; }
+.lg-goalline li::before { content: "\2713"; margin-right: 5px; color: #00703c; font-weight: 700; }
+.lg-goalline .lg-goalline--open { color: var(--lg-quiet); }
+.lg-goalline .lg-goalline--open::before { content: "\25CB"; color: var(--lg-quiet); font-weight: 400; }
+.lg-notelist { list-style: none; margin: 0 0 20px; padding: 0; border-top: 1px solid var(--lg-light-rule); }
+.lg-notelist li { display: grid; grid-template-columns: 7em minmax(0, 1fr); column-gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--lg-light-rule); font-size: 1rem; }
+.lg-notelist__day { color: var(--lg-quiet); }
+.lg-doc__end { margin-top: 30px; padding-top: 10px; border-top: 1px solid var(--lg-rule); }
+
 @media (pointer: coarse) {
-  .js-enabled .lg-card__move { display: flex; }
-  .js-enabled .lg-card__move .govuk-button { display: none; }
-  .lg-card__move .govuk-select { flex: 1; height: 40px; }
+  .lg-hint-drag { display: none; }
+  .lg-hint-touch { display: inline; }
+}
+
+@media (min-width: 900px) {
+  .lg-row { display: grid; grid-template-columns: 6.5em minmax(0, 1fr) 5.5em 8.5em 7em 8.5em; grid-template-areas: "ref title kind who age act" ". snip snip snip snip snip"; column-gap: 15px; align-items: baseline; padding: 8px 0; }
+  .lg-rows--status .lg-row { grid-template-columns: 6.5em minmax(0, 1fr) 6em 5.5em 8.5em 7em 8.5em; grid-template-areas: "ref title status kind who age act" ". snip snip snip snip snip snip"; }
+  .lg-row--head { display: grid; padding: 0 0 6px; border-bottom: 1px solid var(--lg-rule); font-weight: 700; color: var(--lg-ink); }
+  .lg-row--head .lg-row__title, .lg-row--head .lg-row__meta { font-size: 1rem; font-weight: 700; color: var(--lg-ink); }
+  .lg-row__meta { display: contents; }
+  .lg-row__meta > * + *::before { content: none; }
+  .lg-row__title { grid-area: title; font-size: 1.125rem; }
+  .lg-row__ref { grid-area: ref; font-size: 1rem; }
+  .lg-row__status { grid-area: status; }
+  .lg-row__kind { grid-area: kind; font-size: 1rem; }
+  .lg-row__who { grid-area: who; font-size: 1rem; overflow-wrap: anywhere; }
+  .lg-row__age { grid-area: age; font-size: 1rem; }
+  .lg-row__activity, .lg-row__activity.lg-stale { grid-area: act; display: block; font-size: 1rem; }
+  .lg-row__none { display: block; }
+  .lg-row__snippet { grid-area: snip; }
+}
+
+@media (min-width: 960px) {
+  .lg-today { display: grid; grid-template-columns: minmax(0, 1fr) 300px; column-gap: 50px; align-items: start; }
+  .lg-today__main, .lg-today__aside, .lg-today__side { display: block; }
+  .lg-today__main .lg-rows--status .lg-row { grid-template-columns: 6.5em minmax(0, 1fr) 6em 5.5em 8.5em; grid-template-areas: "ref title status kind act" ". snip snip snip snip"; }
+  .lg-today__main .lg-row__who, .lg-today__main .lg-row__age { display: none; }
+  .lg-split { display: grid; grid-template-columns: minmax(0, 1fr) 320px; column-gap: 50px; align-items: start; }
+  .lg-split__main { max-width: 880px; }
+  .lg-split__side { margin-top: 0; position: sticky; top: 20px; }
+}
+
+@media (max-width: 640px) {
+  .lg-header__inner { min-height: 48px; }
+  .lg-header__brand { font-size: 1.3125rem; }
+  .lg-nav { display: none; }
+  .lg-signed-in { padding-bottom: calc(var(--lg-tabbar) + env(safe-area-inset-bottom)); }
+  .govuk-main-wrapper { padding-top: 20px; padding-bottom: 30px; }
+  .govuk-width-container { margin-left: max(15px, env(safe-area-inset-left)); margin-right: max(15px, env(safe-area-inset-right)); }
+
+  .lg-tabbar { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: #fff; border-top: 1px solid var(--lg-rule); padding-bottom: env(safe-area-inset-bottom); }
+  .lg-tabbar__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); }
+  .lg-tabbar__link { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: var(--lg-tabbar); font-size: 0.75rem; font-weight: 700; color: var(--lg-quiet); text-decoration: none; border-top: 3px solid transparent; margin-top: -1px; }
+  .lg-tabbar__link--active { color: var(--lg-blue); border-top-color: var(--lg-blue); }
+  .lg-tabbar__link:focus { outline: none; }
+  .lg-tabbar__link:focus-visible { outline: 3px solid transparent; outline-offset: -3px; background: #fd0; color: var(--lg-ink); border-top-color: var(--lg-ink); }
+
+  .govuk-heading-l { font-size: 1.75rem; }
+  .lg-section { margin-top: 35px; }
+
+  .lg-quick__row .govuk-input { font-size: 1.1875rem; }
+  .lg-quick__button { padding-left: 14px; padding-right: 14px; }
+
+  .lg-status { padding: 12px; gap: 8px; margin-left: -15px; margin-right: -15px; border-left-width: 0; border-top: 1px solid var(--lg-rule); border-bottom: 1px solid var(--lg-rule); }
+  .lg-status__label { width: 100%; font-size: 1rem; }
+  .lg-status .govuk-button { flex: 1 1 0; min-height: 44px; }
+  .lg-status__group { flex: 1 1 100%; gap: 8px; }
+  .lg-status__group + .lg-status__group { padding-left: 0; border-left: 0; }
+
+  .lg-summary .govuk-summary-list__row { display: grid; grid-template-columns: 1fr auto; column-gap: 15px; padding: 10px 0; border-bottom: 1px solid var(--lg-rule); }
+  .lg-summary .govuk-summary-list__key, .lg-summary .govuk-summary-list__value, .lg-summary .govuk-summary-list__actions { display: block; width: auto; padding: 0; margin: 0; border: 0; }
+  .lg-summary .govuk-summary-list__key { grid-column: 1; margin-bottom: 4px; font-size: 1rem; color: var(--lg-quiet); }
+  .lg-summary .govuk-summary-list__value { grid-column: 1; }
+  .lg-summary .govuk-summary-list__actions { grid-column: 2; grid-row: 1 / span 2; align-self: center; text-align: right; }
+  .lg-summary .govuk-summary-list__actions a { display: inline-block; padding: 10px 0 10px 10px; }
+  .lg-summary .govuk-summary-list__actions:empty { display: none; }
+  .lg-summary .lg-summary__dup { display: none; }
+
+  .lg-text-section__head a { padding: 8px 0 8px 10px; }
+
+  .lg-chron thead { display: none; }
+  .lg-chron, .lg-chron tbody, .lg-chron tr, .lg-chron td { display: block; width: auto; }
+  .lg-chron__row { padding: 12px 0; border-bottom: 1px solid var(--lg-rule); }
+  .lg-chron td { border: 0; padding: 0; }
+  .lg-chron td.lg-chron__when { width: auto; margin-bottom: 4px; font-size: 0.875rem; font-weight: 700; color: var(--lg-quiet); }
+  .lg-chron__entry .lg-prose, .lg-chron__entry { font-size: 1.1875rem; }
+  .lg-chron__entry .lg-inline-form { margin-top: 4px; }
+  .lg-chron__entry .lg-link-button { padding: 6px 0; }
+  .lg-prose pre { margin-left: -15px; margin-right: -15px; border-left: 0; padding: 12px 15px; }
+
+  .lg-links__item { grid-template-columns: 1fr auto; padding: 12px 0; }
+  .lg-links__type { grid-row: auto; grid-column: 1; font-size: 0.75rem; }
+  .lg-links__title, .lg-links__detail { grid-column: 1; }
+  .lg-links__remove { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+  .lg-links__remove .lg-link-button { padding: 10px 0 10px 10px; }
+
+  .lg-addlink__fields { gap: 0; }
+  .lg-addlink__url, .lg-addlink__label { flex: 1 1 100%; }
+
+  .lg-thumbs { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+  .lg-radios { display: grid; grid-template-columns: 1fr 1fr; }
+  .lg-radios .govuk-radios__item { margin-right: 0; }
+
+  .lg-hours .govuk-table__header, .lg-hours .govuk-table__cell { font-size: 1rem; padding-right: 10px; }
+  .lg-hours tr > :last-child { padding-right: 0; }
+
+  .lg-searchform__filters { gap: 15px; }
+  .lg-searchform__filters .govuk-form-group { flex: 1 1 0; min-width: 0; }
+  .lg-searchform__filters .govuk-select { width: 100%; min-width: 0; }
+
+  .lg-visits__item { grid-template-columns: 1fr auto; font-size: 1rem; }
+  .lg-visits__place { grid-column: 1; font-size: 1.1875rem; }
+  .lg-visits__time { grid-column: 1; }
+  .lg-visits__dur { grid-column: 1; }
+  .lg-visits__remove { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+  .lg-visits__remove .lg-link-button { padding: 10px 0 10px 10px; }
+
+  .lg-kinds thead { display: none; }
+  .lg-kinds, .lg-kinds tbody, .lg-kinds tr { display: block; }
+  .lg-kinds tr { display: grid; grid-template-columns: 1fr auto; padding: 10px 0; border-bottom: 1px solid var(--lg-rule); }
+  .lg-kinds td { display: block; border: 0; padding: 0; }
+  .lg-kinds td:first-child { grid-column: 1 / span 2; margin-bottom: 8px; }
+  .lg-kinds td.govuk-table__cell--numeric { text-align: left; color: var(--lg-quiet); }
+  .lg-kinds__unit { display: inline; }
+  .lg-kinds__rename .govuk-input { max-width: none; flex: 1; min-width: 0; }
+  .lg-kinds__actions .lg-link-button { padding: 4px 0; }
+
+  .lg-goalbox__date { font-size: 1rem; }
+  .lg-goal__title { font-size: 1.125rem; }
+  .lg-chips { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; margin-right: -15px; padding-right: 15px; }
+  .lg-chips::-webkit-scrollbar { display: none; }
+  .lg-row__title { font-size: 1.125rem; }
+  .lg-row--stale .lg-row__age { display: none; }
+  .lg-chron__row--note { position: relative; }
+  .lg-chron__row--note .lg-chron__delete { position: absolute; top: 8px; right: 0; margin: 0; }
+  .lg-chron__row--note .lg-chron__delete .lg-link-button { padding: 4px 0 4px 10px; font-size: 0.875rem; }
+  .lg-group__summary { font-size: 1.125rem; }
+  .lg-board { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; gap: 10px; margin: 0 -15px 30px; padding: 0 15px 10px; scroll-padding: 0 15px; }
+  .lg-column { flex: 0 0 84%; scroll-snap-align: start; }
+  .lg-titlerow .govuk-heading-l { margin-bottom: 15px; }
+  .lg-titlerow__button { margin-bottom: 15px; }
+  .lg-daynav { margin-bottom: 15px; }
+  .lg-cal { max-width: none; }
+  .lg-chron__row--system { display: flex; gap: 8px; padding: 7px 0; }
+  .lg-chron__row--system td.lg-chron__when { margin: 0; flex: none; font-size: 0.875rem; font-weight: 400; white-space: nowrap; }
+  .lg-chron__row--system .lg-chron__time { display: none; }
+  .lg-note__button { flex: 1 1 100%; }
+  .lg-note .lg-note__when { margin-top: 0; }
+
+  .lg-reportbar { gap: 10px; }
+  .lg-reportbar .lg-chips { width: 100%; }
+  .lg-doc__meta .govuk-summary-list__row { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); column-gap: 10px; margin-bottom: 0; }
+  .lg-doc__meta .govuk-summary-list__key, .lg-doc__meta .govuk-summary-list__value { width: auto; margin: 0; padding: 3px 0; font-size: 1rem; }
+  .lg-doc__meta .govuk-summary-list__key { font-weight: 400; color: var(--lg-quiet); }
+  .lg-doctable thead { display: none; }
+  .lg-doctable, .lg-doctable tbody { display: block; }
+  .lg-doctable tr { display: flex; flex-direction: column; padding: 10px 0; border-bottom: 1px solid var(--lg-light-rule); }
+  .lg-doctable td, .lg-doctable .govuk-table__cell { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); column-gap: 10px; width: auto; padding: 1px 0; border: 0; text-align: left; white-space: normal; }
+  .lg-doctable td::before { content: attr(data-label); color: var(--lg-quiet); font-size: 0.875rem; padding-top: 2px; }
+  .lg-doctable td.lg-doctable__case { order: -1; display: block; margin-bottom: 4px; font-size: 1.125rem; }
+  .lg-doctable td.lg-doctable__case::before { content: none; }
+  .lg-doctable__wide { min-width: 0; }
+  .lg-encl__item { grid-template-columns: 1fr; }
+  .lg-notelist li { grid-template-columns: 1fr; }
+}
+
+@media print {
+  @page { size: A4; margin: 22mm 18mm 20mm; }
+  html, body { background: #fff !important; }
+  body { font-size: 11pt; color: #000; }
+  .lg-header, .lg-nav, .lg-tabbar, .govuk-skip-link, .lg-print-hide, .govuk-notification-banner, .govuk-error-summary, [data-edit], [data-edit-toggle], .lg-thumbs, .govuk-details { display: none !important; }
+  .govuk-width-container { max-width: none; margin: 0; }
+  .govuk-main-wrapper { padding: 0; }
+  a, .govuk-link { color: #000 !important; text-decoration: none; }
+  a::after, .govuk-link::after { content: none !important; }
+  .govuk-heading-l { font-size: 20pt; }
+  .govuk-heading-m { font-size: 14pt; }
+  .govuk-heading-s, .lg-prose, .govuk-body, .govuk-summary-list, .govuk-table { font-size: 11pt; }
+  .lg-section { margin-top: 18pt; break-after: avoid; }
+  .govuk-tag { background: none !important; color: #000 !important; border: 1px solid #000; padding: 0 4px; }
+  .lg-chron__row, .lg-links__item,   .lg-chron__when { width: 9em; }
+  .lg-chron__entry, .lg-chron__entry .lg-prose, .lg-chron__system { font-size: 10.5pt; }
+  .lg-chron td { padding-top: 6pt; padding-bottom: 6pt; }
+  .lg-links__item { grid-template-columns: 8em 1fr; }
+  .lg-links__url { display: block; grid-column: 2; font-size: 9pt; color: #000; overflow-wrap: anywhere; }
+  .lg-prose pre { white-space: pre-wrap; overflow-wrap: anywhere; border-left: 2px solid #000; background: none; }
+  .lg-status, .lg-quick { display: none !important; }
+    
+  .lg-today__side, .lg-split__side, .lg-chips, .lg-addgoal, .lg-goal__actions, .lg-pending__board, .lg-daynav, .lg-addfields, .lg-case-foot, .lg-board__hint, .lg-card__move { display: none !important; }
+  .lg-group__summary::before { display: none; }
+  details.lg-group::details-content { content-visibility: visible; display: block; }
+  .lg-chron__row--system td, .lg-chron__row--system .lg-chron__system { font-size: 9pt; }
+
+  .lg-reportbar { display: none !important; }
+  .lg-doc__h { font-size: 13pt; break-after: avoid; }
+  .lg-doc__summary, .lg-doc__meta .govuk-summary-list__key, .lg-doc__meta .govuk-summary-list__value { font-size: 10.5pt; }
+  .lg-doctable .govuk-table__header, .lg-doctable .govuk-table__cell, .lg-encl__item, .lg-notelist li, .lg-goalline, .lg-doc__end { font-size: 9pt; }
+  .lg-doctable tr, .lg-encl__item, .lg-notelist li { break-inside: avoid; }
+  .lg-doc__contents a { color: #000 !important; }
 }

@@ -1,14 +1,20 @@
 {
+  "id": "/",
   "name": "Ledger",
   "short_name": "Ledger",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#1d70b8",
+  "background_color": "#ffffff",
   "theme_color": "#1d70b8",
   "icons": [
     { "src": "/static/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
     { "src": "/static/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/static/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "shortcuts": [
+    { "name": "New case", "url": "/cases/new" },
+    { "name": "Write a note", "url": "/notes/new" },
+    { "name": "Board", "url": "/board" }
   ]
 }

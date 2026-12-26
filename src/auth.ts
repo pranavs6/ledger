@@ -1,11 +1,6 @@
-// Users, sessions, lockout and audit: a port of loci's server/auth.py.
-//
-// Session tokens are opaque and live in an HttpOnly cookie; only their SHA-256
-// is stored, so a leaked database cannot be replayed as a login. Passwords go
-// through scrypt with a per-user salt.
 import crypto from "node:crypto";
 import { promisify } from "node:util";
-import { db, now } from "./db.ts";
+import { exec, row, rows } from "./db.ts";
 
 const scrypt = promisify(crypto.scrypt) as (
   pw: string,
@@ -24,29 +19,7 @@ const R = 8;
 const P = 1;
 const KEYLEN = 64;
 
-export interface User {
-  id: number;
-  username: string;
-  theme: Theme;
-  created_at: string;
-}
-export type Theme = "system" | "light" | "dark";
-
-export const DEFAULT_STATUSES: [name: string, colour: string, closed: boolean][] = [
-  ["Yet to begin", "grey", false],
-  ["In progress", "blue", false],
-  ["In review", "purple", false],
-  ["In UAT", "orange", false],
-  ["Done", "green", true],
-  ["Dropped", "red", true],
-];
-export const DEFAULT_DOMAINS: [name: string, colour: string][] = [
-  ["UI", "teal"],
-  ["App", "blue"],
-  ["Analytics", "purple"],
-  ["Systems", "orange"],
-  ["Debugging", "red"],
-];
+export const sha256 = (s: string) => crypto.createHash("sha256").update(s).digest("hex");
 
 export async function hashPassword(password: string): Promise<string> {
   const salt = crypto.randomBytes(16);
@@ -66,7 +39,6 @@ export async function checkPassword(stored: string, password: string): Promise<b
   return crypto.timingSafeEqual(expected, actual);
 }
 
-// Hashed once, used to burn the same time when a username does not exist.
 let decoy: Promise<string> | undefined;
 
 export function validatePassword(password: string): string | undefined {
@@ -77,166 +49,106 @@ export function validUsername(name: string): boolean {
   return /^[a-z0-9][a-z0-9._-]{0,31}$/i.test(name);
 }
 
-export async function createUser(username: string, password: string): Promise<number> {
+export interface Account {
+  username: string;
+  location_token_created_at: Date | null;
+  created_at: Date;
+}
+
+export const getAccount = () =>
+  row<Account>("SELECT username, location_token_created_at, created_at FROM account WHERE id = 1");
+
+export async function setAccount(username: string, password: string): Promise<void> {
   if (!validUsername(username)) throw new Error("Username must be 1 to 32 letters, digits, '.', '_' or '-'");
   const problem = validatePassword(password);
   if (problem) throw new Error(problem);
-  const pwHash = await hashPassword(password);
-  const d = db();
-  return d.transaction(() => {
-    const { lastInsertRowid } = d
-      .prepare("INSERT INTO users (username, pw_hash, created_at) VALUES (?, ?, ?)")
-      .run(username, pwHash, now());
-    const id = Number(lastInsertRowid);
-    const st = d.prepare(
-      "INSERT INTO statuses (user_id, name, colour, sort_order, is_closed) VALUES (?, ?, ?, ?, ?)",
-    );
-    DEFAULT_STATUSES.forEach(([name, colour, closed], i) => st.run(id, name, colour, i, closed ? 1 : 0));
-    const dm = d.prepare("INSERT INTO domains (user_id, name, colour, sort_order) VALUES (?, ?, ?, ?)");
-    DEFAULT_DOMAINS.forEach(([name, colour], i) => dm.run(id, name, colour, i));
-    return id;
-  })();
+  const hash = await hashPassword(password);
+  await exec(
+    `INSERT INTO account (id, username, pw_hash) VALUES (1, $1, $2)
+     ON CONFLICT (id) DO UPDATE SET username = EXCLUDED.username, pw_hash = EXCLUDED.pw_hash`,
+    [username, hash],
+  );
+  await revokeSessions();
 }
 
-export async function setPassword(userId: number, password: string): Promise<void> {
-  const problem = validatePassword(password);
-  if (problem) throw new Error(problem);
-  db().prepare("UPDATE users SET pw_hash = ? WHERE id = ?").run(await hashPassword(password), userId);
+export async function changePassword(current: string, next: string, keepHash: string): Promise<"wrong" | "ok"> {
+  const acc = await row<{ pw_hash: string }>("SELECT pw_hash FROM account WHERE id = 1");
+  if (!acc || !(await checkPassword(acc.pw_hash, current))) return "wrong";
+  await exec("UPDATE account SET pw_hash = $1 WHERE id = 1", [await hashPassword(next)]);
+  await endOtherSessions(keepHash);
+  return "ok";
 }
 
-export function findUser(username: string): User | undefined {
-  return db()
-    .prepare("SELECT id, username, theme, created_at FROM users WHERE username = ?")
-    .get(username) as User | undefined;
+export async function lockedOut(ip: string): Promise<boolean> {
+  await exec("DELETE FROM login_failures WHERE at < now() - make_interval(mins => $1)", [LOCKOUT_MINUTES]);
+  const r = await row<{ n: number }>(
+    "SELECT count(*)::int AS n FROM login_failures WHERE ip = $1 AND at >= now() - make_interval(mins => $2)",
+    [ip, LOCKOUT_MINUTES],
+  );
+  return (r?.n ?? 0) >= MAX_FAILURES;
 }
 
-export function listUsers(): (User & { sessions: number })[] {
-  return db()
-    .prepare(
-      `SELECT u.id, u.username, u.theme, u.created_at,
-              (SELECT COUNT(*) FROM sessions s WHERE s.user_id = u.id AND s.expires_at > ?) AS sessions
-       FROM users u ORDER BY u.username`,
-    )
-    .all(now()) as (User & { sessions: number })[];
-}
+export const clearLockouts = () => exec("DELETE FROM login_failures");
 
-export function hasUsers(): boolean {
-  return db().prepare("SELECT 1 FROM users LIMIT 1").get() !== undefined;
-}
-
-export function deleteUser(username: string): boolean {
-  return db().prepare("DELETE FROM users WHERE username = ?").run(username).changes > 0;
-}
-
-export function setTheme(userId: number, theme: Theme): void {
-  db().prepare("UPDATE users SET theme = ? WHERE id = ?").run(theme, userId);
-}
-
-// ---------------------------------------------------------------- lockout
-
-export function lockedOut(ip: string): boolean {
-  const cutoff = new Date(Date.now() - LOCKOUT_MINUTES * 60_000).toISOString();
-  const d = db();
-  d.prepare("DELETE FROM login_failures WHERE at < ?").run(cutoff);
-  const { n } = d
-    .prepare("SELECT COUNT(*) AS n FROM login_failures WHERE ip = ? AND at >= ?")
-    .get(ip, cutoff) as { n: number };
-  return n >= MAX_FAILURES;
-}
-
-/** Clears every lockout. Returns how many failed attempts were forgotten. */
-export function clearLockouts(): number {
-  return db().prepare("DELETE FROM login_failures").run().changes;
-}
-
-/** Returns the user id on success. Records a failure against the IP otherwise. */
-export async function verifyLogin(username: string, password: string, ip: string): Promise<number | undefined> {
-  const row = db().prepare("SELECT id, pw_hash FROM users WHERE username = ?").get(username) as
-    | { id: number; pw_hash: string }
-    | undefined;
-  // Hash even when the user is unknown, so timing does not leak existence.
-  const stored = row?.pw_hash ?? (await (decoy ??= hashPassword("_no_such_user_")));
+export async function verifyLogin(username: string, password: string, ip: string): Promise<boolean> {
+  const acc = await row<{ username: string; pw_hash: string }>("SELECT username, pw_hash FROM account WHERE id = 1");
+  const match = acc && acc.username.toLowerCase() === username.toLowerCase();
+  const stored = match ? acc.pw_hash : await (decoy ??= hashPassword("_no_such_user_"));
   const ok = await checkPassword(stored, password);
-  if (row && ok) {
-    db().prepare("DELETE FROM login_failures WHERE ip = ?").run(ip);
-    return row.id;
+  if (match && ok) {
+    await exec("DELETE FROM login_failures WHERE ip = $1", [ip]);
+    return true;
   }
-  db().prepare("INSERT INTO login_failures (ip, at) VALUES (?, ?)").run(ip, now());
+  await exec("INSERT INTO login_failures (ip) VALUES ($1)", [ip]);
+  return false;
 }
 
-// ---------------------------------------------------------------- sessions
-
-const sha256 = (s: string) => crypto.createHash("sha256").update(s).digest("hex");
-
-export function createSession(userId: number, userAgent = ""): { token: string; expires: Date } {
+export async function createSession(userAgent = ""): Promise<{ token: string; expires: Date }> {
   const token = crypto.randomBytes(32).toString("base64url");
   const expires = new Date(Date.now() + SESSION_DAYS * 86_400_000);
-  db()
-    .prepare("INSERT INTO sessions (token_hash, user_id, created_at, expires_at, user_agent) VALUES (?, ?, ?, ?, ?)")
-    .run(sha256(token), userId, now(), expires.toISOString(), userAgent.slice(0, 300));
+  await exec("INSERT INTO sessions (token_hash, expires_at, user_agent) VALUES ($1, $2, $3)", [
+    sha256(token),
+    expires,
+    userAgent.slice(0, 300),
+  ]);
   return { token, expires };
 }
 
-export function sessionUser(token: string | undefined): (User & { tokenHash: string }) | undefined {
+export async function sessionHash(token: string | undefined): Promise<string | undefined> {
   if (!token) return;
   const hash = sha256(token);
-  const row = db()
-    .prepare(
-      `SELECT u.id, u.username, u.theme, u.created_at FROM sessions s JOIN users u ON u.id = s.user_id
-       WHERE s.token_hash = ? AND s.expires_at > ?`,
-    )
-    .get(hash, now()) as User | undefined;
-  return row && { ...row, tokenHash: hash };
+  const r = await row<{ token_hash: string }>("SELECT token_hash FROM sessions WHERE token_hash = $1 AND expires_at > now()", [hash]);
+  return r?.token_hash;
 }
 
-export function endSession(token: string): void {
-  db().prepare("DELETE FROM sessions WHERE token_hash = ?").run(sha256(token));
+export const endSession = (token: string) => exec("DELETE FROM sessions WHERE token_hash = $1", [sha256(token)]);
+
+export const endOtherSessions = (keepHash: string) => exec("DELETE FROM sessions WHERE token_hash <> $1", [keepHash]);
+
+export const revokeSessions = () => exec("DELETE FROM sessions");
+
+export const countSessions = async () =>
+  (await row<{ n: number }>("SELECT count(*)::int AS n FROM sessions WHERE expires_at > now()"))?.n ?? 0;
+
+export async function createLocationToken(): Promise<string> {
+  const token = crypto.randomBytes(24).toString("base64url");
+  const n = await exec("UPDATE account SET location_token_hash = $1, location_token_created_at = now() WHERE id = 1", [sha256(token)]);
+  if (!n) throw new Error("Set a password with `ledger passwd` first");
+  return token;
 }
 
-export interface SessionRow {
-  token_hash: string;
-  created_at: string;
-  expires_at: string;
-  user_agent: string | null;
+export async function revokeLocationToken(): Promise<void> {
+  await exec("UPDATE account SET location_token_hash = NULL, location_token_created_at = NULL WHERE id = 1");
 }
 
-export function userSessions(userId: number): SessionRow[] {
-  return db()
-    .prepare(
-      "SELECT token_hash, created_at, expires_at, user_agent FROM sessions WHERE user_id = ? AND expires_at > ? ORDER BY created_at DESC",
-    )
-    .all(userId, now()) as SessionRow[];
+export async function checkLocationToken(token: string | undefined): Promise<boolean> {
+  if (!token) return false;
+  const acc = await row<{ location_token_hash: string | null }>("SELECT location_token_hash FROM account WHERE id = 1");
+  if (!acc?.location_token_hash) return false;
+  return crypto.timingSafeEqual(Buffer.from(sha256(token)), Buffer.from(acc.location_token_hash));
 }
 
-export function endOtherSessions(userId: number, keepHash: string): number {
-  return db().prepare("DELETE FROM sessions WHERE user_id = ? AND token_hash != ?").run(userId, keepHash).changes;
-}
-
-/** Ends every session, or every session of one user. Returns how many ended. */
-export function revokeSessions(username?: string): number {
-  if (!username) return db().prepare("DELETE FROM sessions").run().changes;
-  return db()
-    .prepare("DELETE FROM sessions WHERE user_id = (SELECT id FROM users WHERE username = ?)")
-    .run(username).changes;
-}
-
-// ---------------------------------------------------------------- audit
-
-export function audit(userId: number | null, action: string, detail = "", ip = ""): void {
-  db()
-    .prepare("INSERT INTO audit (user_id, action, detail, ip, at) VALUES (?, ?, ?, ?, ?)")
-    .run(userId, action, detail, ip, now());
-}
-
-export interface AuditRow {
-  action: string;
-  detail: string;
-  ip: string;
-  at: string;
-}
-
-export function auditFor(userId: number, limit = 200): AuditRow[] {
-  return db()
-    .prepare("SELECT action, detail, ip, at FROM audit WHERE user_id = ? ORDER BY at DESC, id DESC LIMIT ?")
-    .all(userId, limit) as AuditRow[];
-}
+export const sessionsList = () =>
+  rows<{ token_hash: string; created_at: Date; user_agent: string | null }>(
+    "SELECT token_hash, created_at, user_agent FROM sessions WHERE expires_at > now() ORDER BY created_at DESC",
+  );
