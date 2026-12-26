@@ -1,21 +1,15 @@
-import os from "node:os";
-import path from "node:path";
 import readline from "node:readline";
 import { serve } from "@hono/node-server";
 import { clearLockouts, getAccount, revokeSessions, setAccount, validatePassword, validUsername } from "./auth.ts";
 import { LISTEN_HOST, PORT } from "./config.ts";
 import { closeDb, migrate } from "./db.ts";
-import { importSqlite } from "./import.ts";
 import { createApp } from "./server.tsx";
-
-const OLD_DB = path.join(os.homedir(), "Library", "Application Support", "ledger", "ledger.db");
 
 const USAGE = `Usage: ledger <command>
 
   serve               Run migrations, then the web app
   migrate             Run database migrations
   passwd [username]   Set the username and password (asks for the password)
-  import [file]       Copy cases and visits from the old SQLite ledger (default ${OLD_DB})
   revoke              Sign out every device
   unlock              Clear sign-in lockouts
 
@@ -102,16 +96,6 @@ async function main(): Promise<void> {
       if ((await ask("Again: ")) !== pw) die("passwords do not match");
       await setAccount(username, pw);
       console.log(`${current ? "updated" : "created"} ${username}; every device is signed out`);
-      break;
-    }
-    case "import": {
-      await migrate();
-      const r = await importSqlite(arg ?? OLD_DB);
-      console.log(
-        `imported ${r.cases} cases (${r.events} chronology entries), ${r.goals} goals, ${r.notes} notes, ${r.places} places, ${r.visits} visits; skipped ${r.skipped} already imported`,
-      );
-      const ignored = Object.entries(r.ignored).filter(([, n]) => n > 0);
-      if (ignored.length) console.log(`not imported: ${ignored.map(([k, n]) => `${n} ${k}`).join(", ")}`);
       break;
     }
     case "revoke":

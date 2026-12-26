@@ -63,24 +63,23 @@ sudo k3s kubectl -n ledger exec -it deploy/ledger -- /nodejs/bin/node dist/cli.j
 
 It asks twice and signs out every device.
 
-## 6. Bring over the old ledger (optional)
+## 6. Bring over existing data (optional)
 
-The import reads a copy of the SQLite file and never writes to it. Running it twice skips what it already imported.
-
-```sh
-scp "$HOME/Library/Application Support/ledger/ledger.db"* thinkeagle:/tmp/
-```
-
-Then on thinkeagle. The image has no `tar`, so the files are streamed in through Node:
+Do this before the first pod start, into the new empty `ledger` database, so the pod finds every migration already applied. On the Mac:
 
 ```sh
-for f in /tmp/ledger.db*; do
-  sudo k3s kubectl -n ledger exec -i deploy/ledger -- /nodejs/bin/node -e \
-    "process.stdin.pipe(require('fs').createWriteStream('/tmp/' + process.argv[1]))" "$(basename "$f")" < "$f"
-done
-sudo k3s kubectl -n ledger exec deploy/ledger -- /nodejs/bin/node --disable-warning=ExperimentalWarning dist/cli.js import /tmp/ledger.db
-rm /tmp/ledger.db*
+pg_dump -Fc ledger_dev > /tmp/ledger.dump
+scp /tmp/ledger.dump thinkeagle:/tmp/
 ```
+
+Then on thinkeagle, as the `ledger` role, with the URL read from the secret file:
+
+```sh
+pg_restore --no-owner --no-acl --role=ledger -d "$(sudo cat /root/secrets/ledger-db-url)" /tmp/ledger.dump
+rm /tmp/ledger.dump
+```
+
+Enclosures are files, not rows. Copy the local files directory into `<data-dir>/files` with `rsync` and give it to uid 65532.
 
 ## 7. Location Shortcut
 

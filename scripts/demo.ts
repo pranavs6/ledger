@@ -146,7 +146,7 @@ const CLOSED: [string, string, number, number, string, string?][] = [
 async function main() {
   await migrate();
   await exec(
-    "TRUNCATE cases, case_events, case_links, attachments, case_ref_counters, places, place_events, visits, sessions, login_failures, imports, goals, notes RESTART IDENTITY CASCADE",
+    "TRUNCATE cases, case_events, case_links, attachments, case_ref_counters, places, place_events, visits, sessions, login_failures, goals, notes RESTART IDENTITY CASCADE",
   );
   fs.rmSync(FILES_DIR, { recursive: true, force: true });
   const password = process.env.DEMO_PASSWORD ?? crypto.randomUUID();

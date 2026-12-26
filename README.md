@@ -26,12 +26,10 @@ npm run dev
 
 Open http://localhost:6969.
 
-Bring over the old SQLite ledger (tasks, goals, journal and visits) with `npm run ledger -- import`. It reads a copy and never writes to the original.
-
 ## Commands
 
 ```
-npm run ledger -- serve | migrate | passwd [username] | import [file] | revoke | unlock
+npm run ledger -- serve | migrate | passwd [username] | revoke | unlock
 npm test                     vitest, against the ledger_test database
 npm run typecheck
 make check                   typecheck, tests, no dashes, no comments

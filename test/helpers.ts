@@ -9,7 +9,7 @@ export const PASSWORD = "correct horse battery";
 export async function reset(): Promise<void> {
   await migrate();
   await exec(
-    "TRUNCATE account, sessions, login_failures, cases, case_events, case_links, attachments, case_ref_counters, places, place_events, visits, imports, goals, notes RESTART IDENTITY CASCADE",
+    "TRUNCATE account, sessions, login_failures, cases, case_events, case_links, attachments, case_ref_counters, places, place_events, visits, goals, notes RESTART IDENTITY CASCADE",
   );
   await exec(
     `INSERT INTO statuses (name, label, position, category) VALUES
