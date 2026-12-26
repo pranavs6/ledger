@@ -1,7 +1,7 @@
 node_modules/
 static/build/
-*.db
-*.db-wal
-*.db-shm
-.DS_Store
+dist/
+data/
 .env
+.DS_Store
+deploy/local.env

@@ -1,34 +1,36 @@
 {
   "name": "ledger",
-  "version": "0.1.0",
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.13"
   },
   "scripts": {
-    "build": "esbuild client/boot.ts client/map.ts --bundle --format=esm --target=es2022 --outdir=static/build --minify --sourcemap",
-    "start": "tsx src/cli.ts serve",
-    "dev": "npm run build && tsx watch src/cli.ts serve",
+    "build:client": "esbuild client/boot.ts --bundle --format=esm --target=es2022 --outdir=static/build --minify",
+    "build:server": "esbuild src/cli.ts --bundle --platform=node --format=esm --target=node22 --packages=external --jsx=automatic --jsx-import-source=hono/jsx --outfile=dist/cli.js",
+    "build": "npm run build:client && npm run build:server",
+    "ledger": "tsx src/cli.ts",
+    "dev": "npm run build:client && tsx watch src/cli.ts serve",
+    "start": "node dist/cli.js serve",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "postinstall": "npm run build"
+    "demo:seed": "tsx scripts/demo.ts",
+    "screenshots": "tsx scripts/screenshots.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.1",
-    "better-sqlite3": "^13.0.3",
-    "esbuild": "^0.28.2",
     "govuk-frontend": "^6.5.1",
     "hono": "^4.13.9",
-    "maplibre-gl": "^6.11.2",
     "marked": "^18.0.14",
-    "sanitize-html": "^2.17.7",
-    "tsx": "^4.23.15"
+    "pg": "^8.16.3",
+    "sanitize-html": "^2.17.7"
   },
   "devDependencies": {
-    "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^22.20.4",
+    "@types/pg": "^8.15.5",
     "@types/sanitize-html": "^2.16.1",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.0.2"
   }

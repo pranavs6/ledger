@@ -1,14 +1,8 @@
-import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-/** The environment as started, before .env, for install-launchd to copy. */
-export const SHELL_ENV: Readonly<Record<string, string | undefined>> = { ...process.env };
-
-// Settings can live in .env next to package.json (see .env.example). A
-// variable already set in the environment wins. Tests ignore the file.
 if (!process.env.VITEST) {
   try {
     process.loadEnvFile(path.join(ROOT, ".env"));
@@ -17,27 +11,31 @@ if (!process.env.VITEST) {
   }
 }
 
-export const DATA_DIR =
-  process.env.LEDGER_DATA ?? path.join(os.homedir(), "Library", "Application Support", "ledger");
-export const DB_PATH = process.env.LEDGER_DB ?? path.join(DATA_DIR, "ledger.db");
+const list = (v: string | undefined) =>
+  (v ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
 
-export const HOST = process.env.LEDGER_HOST ?? "127.0.0.1";
-export const PORT = Number(process.env.LEDGER_PORT ?? 4545);
+function timeZone(): string {
+  const tz = process.env.LEDGER_TZ || process.env.TZ || Intl.DateTimeFormat().resolvedOptions().timeZone;
+  try {
+    new Intl.DateTimeFormat("en-GB", { timeZone: tz });
+  } catch {
+    throw new Error(`LEDGER_TZ: ${tz} is not a time zone`);
+  }
+  return tz;
+}
 
-export const LOOPBACK = new Set(["127.0.0.1", "::1", "localhost"]);
-export const isLoopback = (host: string) => LOOPBACK.has(host);
+export const TZ = timeZone();
+process.env.TZ = TZ;
 
-// Public addresses that forward to this server, such as an ngrok tunnel:
-// LEDGER_PUBLIC_ORIGINS="https://name.ngrok-free.app", comma separated.
-// Their Host is accepted alongside loopback, and their pages may post.
-export const PUBLIC_ORIGINS = (process.env.LEDGER_PUBLIC_ORIGINS ?? "")
-  .split(",")
-  .map((s) => s.trim())
-  .filter(Boolean)
-  .map((s) => {
-    try {
-      return new URL(s).origin;
-    } catch {
-      throw new Error(`LEDGER_PUBLIC_ORIGINS: ${s} is not a URL like https://name.ngrok-free.app`);
-    }
-  });
+export const DATABASE_URL = process.env.DATABASE_URL ?? "postgres://localhost:5432/ledger_dev";
+export const LISTEN_HOST = process.env.LEDGER_LISTEN_HOST ?? "127.0.0.1";
+export const PORT = Number(process.env.LEDGER_PORT ?? 6969);
+export const ALLOWED_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", ...list(process.env.LEDGER_ALLOWED_HOSTS)]);
+export const TRUSTED_PROXIES = list(process.env.LEDGER_TRUSTED_PROXIES);
+export const COOKIE_SECURE = process.env.LEDGER_COOKIE_SECURE === "true";
+export const FILES_DIR = path.resolve(ROOT, process.env.LEDGER_FILES_DIR ?? "data/files");
+export const MAX_UPLOAD_BYTES = Number(process.env.LEDGER_MAX_UPLOAD_MB ?? 15) * 1024 * 1024;
+export const PUBLIC_URL = process.env.LEDGER_PUBLIC_URL ?? "";
