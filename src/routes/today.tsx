@@ -1,191 +1,215 @@
 import { Hono } from "hono";
 import type { FC } from "hono/jsx";
-import { listCategories } from "../categories.ts";
-import { db, localDate } from "../db.ts";
-import { goalsOn } from "../goals.ts";
-import { listPlaces, visitMs, visits } from "../places.ts";
-import { listTasks } from "../tasks.ts";
-import { ButtonLink, fmtDate, fmtDay, fmtTime, Tag } from "../views/components.tsx";
-import { type Env, page } from "../web.tsx";
-import { AddGoal, CarryOver, GoalList, goalsSection } from "./goals.tsx";
+import { countClosedSince, type Kind, lastUsedKind, listKinds, listPending } from "../cases.ts";
+import { listEarlier, listGoals } from "../goals.ts";
+import { entriesOn, excerpt } from "../journal.ts";
+import { pendingStatuses } from "../statuses.ts";
+import { fmtDay, isoDate, startOfWeek } from "../time.ts";
+import { calData, MiniCal, monthOf } from "../views/calendar.tsx";
+import { CaseRows } from "../views/caselist.tsx";
+import { kindName, plural } from "../views/components.tsx";
+import { AddGoal, GoalCount, GoalList } from "../views/goals.tsx";
+import type { Env } from "../web.tsx";
+import { page } from "../web.tsx";
 
 export const todayRoutes = new Hono<Env>();
 
-function greeting(d = new Date()): string {
-  const h = d.getHours();
-  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+export interface Chip {
+  value?: string;
+  text: string;
+  n: number;
 }
 
-/** "12h 30m", compact enough for a headline number. */
-function fmtHours(ms: number): string {
-  const mins = Math.round(ms / 60_000);
-  const h = Math.floor(mins / 60);
-  const m = mins % 60;
-  return h ? (m ? `${h}h ${m}m` : `${h}h`) : `${m}m`;
-}
-
-function startOfWeek(d = new Date()): Date {
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
-}
-
-/** One headline number that links to the detail behind it. */
-const Stat: FC<{ label: string; value: string | number; href: string; note?: string; alert?: string }> = ({
-  label,
-  value,
-  href,
-  note,
-  alert,
-}) => (
-  <a class={`lg-stat${alert ? " lg-stat--alert" : ""}`} href={href}>
-    <span class="lg-stat__label">{label}</span>
-    <span class="lg-stat__value">{value}</span>
-    {alert ? <Tag colour="red">{alert}</Tag> : note && <span class="lg-stat__note">{note}</span>}
-  </a>
+export const FilterChips: FC<{ label: string; chips: Chip[]; current?: string; href: (v?: string) => string }> = ({ label, chips, current, href }) => (
+  <nav class="lg-chips" aria-label={label}>
+    {chips.map((c) => {
+      const on = (c.value ?? "") === (current ?? "");
+      return (
+        <a class={`lg-chip${on ? " lg-chip--on" : ""}`} href={href(c.value)} aria-current={on ? "true" : undefined}>
+          {c.text} <span class="lg-chip__n">{c.n}</span>
+        </a>
+      );
+    })}
+  </nav>
 );
 
-todayRoutes.get("/", (c) => {
-  const user = c.get("user");
-  const now = new Date();
-  const today = localDate(now);
-  const places = listPlaces(user.id);
-  const here = places.filter((p) => p.here_since);
-  const open = listTasks(user.id, { status: "open" });
-  const dueSoon = listTasks(user.id, { status: "open", due: "week" });
-  const overdue = dueSoon.filter((t) => t.due_by! < today);
-  const statuses = listCategories("statuses", user.id).filter((s) => !s.is_closed);
-  const entries = db()
-    .prepare("SELECT id, title FROM journal_entries WHERE user_id = ? AND entry_date = ? AND deleted_at IS NULL ORDER BY created_at")
-    .all(user.id, today) as { id: number; title: string }[];
-  const goals = goalsOn(user.id, today);
-  const goalsDone = goals.filter((g) => g.done_at).length;
-  const { tasks, unfinished } = goalsSection(user.id, today);
-  const weekFrom = startOfWeek(now).toISOString();
-  const weekTo = now.toISOString();
-  const weekMs = visits(user.id, { from: weekFrom, to: weekTo }).reduce((sum, v) => sum + visitMs(v, weekFrom, weekTo), 0);
+export function kindChips(cases: { kind: string | null }[], kinds: Kind[]): Chip[] {
+  const n = (k: string | null) => cases.filter((c) => c.kind === k).length;
+  const out: Chip[] = [{ text: "All kinds", n: cases.length }];
+  for (const k of kinds) if (n(k.name)) out.push({ value: k.name, text: kindName(k.name), n: n(k.name) });
+  if (n(null)) out.push({ value: "none", text: "No kind", n: n(null) });
+  return out;
+}
 
-  const hero = (
-    <div class="lg-masthead">
-      <div class="govuk-width-container">
-        <p class="lg-masthead__date">{fmtDay(today)}</p>
-        <h1 class="lg-masthead__title">
-          {greeting(now)}, {user.username}
-        </h1>
-        {places.length > 0 && (
-          <p class="lg-masthead__lede">
-            {here.length ? (
-              <>
-                You are at <strong>{here.map((p) => p.name).join(" and ")}</strong>, since {fmtTime(here[0].here_since!)}.
-              </>
-            ) : (
-              "You are not at any of your places."
-            )}
-          </p>
-        )}
-        <div class="govuk-button-group">
-          <a href="/journal/new" role="button" draggable={false} class="govuk-button govuk-button--inverse" data-module="govuk-button">
-            Write in journal
-          </a>
-          <a href="/tasks/new" role="button" draggable={false} class="govuk-button govuk-button--inverse" data-module="govuk-button" data-modal>
-            Add a task
-          </a>
-        </div>
-      </div>
+export const matchKind = (kind: string | undefined) => (c: { kind: string | null }) =>
+  !kind ? true : kind === "none" ? !c.kind : c.kind === kind;
+
+export const validKind = (raw: string | undefined, kinds: Kind[]) =>
+  raw && (raw === "none" || kinds.some((k) => k.name === raw)) ? raw : undefined;
+
+export function filterHref(base: string, current: Record<string, string | undefined>, hash = "") {
+  return (key: string) => (value?: string) => {
+    const u = new URLSearchParams();
+    for (const [k, v] of Object.entries({ ...current, [key]: value })) if (v) u.set(k, v);
+    const s = u.toString();
+    return `${base}${s ? `?${s}` : ""}${hash}`;
+  };
+}
+
+const QuickCase: FC<{ kinds: Kind[]; kind?: string }> = ({ kinds, kind }) => (
+  <form method="post" action="/cases" class="lg-quick" novalidate>
+    <label class="govuk-label govuk-label--s" for="title">
+      New case
+    </label>
+    <div class="lg-quick__row">
+      <input class="govuk-input" id="title" name="title" type="text" autocomplete="off" enterkeyhint="go" maxlength={300} />
+      <button type="submit" class="govuk-button lg-quick__button" data-module="govuk-button">
+        Open case
+      </button>
     </div>
-  );
+    <fieldset class="lg-kindpick">
+      <legend class="govuk-visually-hidden">Kind</legend>
+      {kinds.map((k) => (
+        <label class="lg-kindpick__item">
+          <input type="radio" name="kind" value={k.name} checked={k.name === kind} />
+          <span>{kindName(k.name)}</span>
+        </label>
+      ))}
+    </fieldset>
+    <p class="govuk-body-s lg-quick__more">
+      <a class="govuk-link" href="/cases/new">
+        Add details as well
+      </a>
+    </p>
+  </form>
+);
+
+todayRoutes.get("/", async (c) => {
+  const today = isoDate();
+  const month = monthOf(c.req.query("month"), today);
+  const [goals, earlier, pending, closed, kinds, lastKind, notes, cal] = await Promise.all([
+    listGoals(today),
+    listEarlier(today),
+    listPending(),
+    countClosedSince(startOfWeek()),
+    listKinds(),
+    lastUsedKind(),
+    entriesOn(today),
+    calData(month),
+  ]);
+  const now = new Date();
+  const kind = validKind(c.req.query("kind"), kinds);
+  const statusParam = c.req.query("status");
+  const used = pendingStatuses().filter((st) => pending.some((x) => x.status === st.name));
+  const status = used.some((st) => st.name === statusParam) ? statusParam : undefined;
+  const byKind = pending.filter(matchKind(kind));
+  const byStatus = pending.filter((x) => !status || x.status === status);
+  const shown = byKind
+    .filter((x) => !status || x.status === status)
+    .sort((a, b) => b.last_activity_at.getTime() - a.last_activity_at.getTime() || b.id - a.id);
+  const href = filterHref("/", { status, kind }, "#pending");
 
   return page(
     c,
-    { title: "Today", nav: "today", hero },
-    <>
-      <h2 class="govuk-visually-hidden">At a glance</h2>
-      <div class="lg-stats">
-        <Stat
-          label="Goals today"
-          value={goals.length ? `${goalsDone} of ${goals.length}` : 0}
-          href={`/journal/day/${today}`}
-          note={goals.length ? (goalsDone === goals.length ? "All done" : "Done so far") : "None set yet"}
-        />
-        <Stat label="Due in the next 7 days" value={dueSoon.length} href="/tasks?due=week" note="Open tasks with a due date" />
-        <Stat
-          label="Overdue"
-          value={overdue.length}
-          href="/tasks?due=overdue"
-          alert={overdue.length ? "Needs attention" : undefined}
-          note="Nothing overdue"
-        />
-        <Stat label="Open tasks" value={open.length} href="/tasks/board" note={`Across ${statuses.length} open statuses`} />
-        <Stat label="At your places this week" value={fmtHours(weekMs)} href="/places/log" note="Since Monday" />
-      </div>
-
-      <div class="govuk-grid-row">
-        <div class="govuk-grid-column-two-thirds">
-          <h2 class="govuk-heading-m">Today's goals</h2>
-          {goals.length === 0 ? <p class="govuk-body">No goals yet. What do you want to get done today?</p> : <GoalList goals={goals} back="/" />}
-          <AddGoal date={today} back="/" tasks={tasks} />
-          <CarryOver goals={unfinished} date={today} back="/" />
-
-          <h2 class="govuk-heading-m">Coming up</h2>
-          {dueSoon.length === 0 ? (
-            <p class="govuk-body">Nothing due.</p>
+    { title: "Today", nav: "today" },
+    <div class="lg-today">
+      <div class="lg-today__main">
+        <section class="lg-goalbox lg-today__goals" id="today" aria-labelledby="today-title">
+          <div class="lg-goalbox__head">
+            <h1 class="govuk-heading-l lg-goalbox__title" id="today-title">
+              Today
+            </h1>
+            <span class="lg-goalbox__date">{fmtDay(today)}</span>
+            <GoalCount goals={goals} />
+          </div>
+          {goals.length > 0 ? (
+            <GoalList goals={goals} next="/#today" />
           ) : (
-            <ul class="govuk-task-list">
-              {dueSoon.map((t) => (
-                <li class="govuk-task-list__item govuk-task-list__item--with-link">
-                  <div class="govuk-task-list__name-and-hint">
-                    <a class="govuk-link govuk-task-list__link" href={`/tasks/${t.id}`} data-modal>
-                      {t.title}
-                    </a>
-                    <div class="govuk-task-list__hint">
-                      {t.due_by! < today ? `Was due ${fmtDate(t.due_by)}` : `Due ${fmtDate(t.due_by)}`}
-                      {t.domains.length > 0 && ` · ${t.domains.map((d) => d.name).join(", ")}`}
-                    </div>
-                  </div>
-                  <div class="govuk-task-list__status">
-                    {t.due_by! < today ? <Tag colour="red">Overdue</Tag> : <Tag colour={t.status_colour}>{t.status_name}</Tag>}
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <p class="govuk-body lg-muted lg-goalbox__empty">No goals yet. What has to get done today?</p>
           )}
+          <AddGoal day={today} next="/#today" label="Add a goal for today" />
+          {earlier.length > 0 && (
+            <details class="lg-earlier" data-remember="earlier">
+              <summary class="lg-earlier__summary">From earlier ({earlier.length})</summary>
+              <GoalList goals={earlier} next="/#today" earlier today={today} />
+            </details>
+          )}
+        </section>
 
-          <h2 class="govuk-heading-m">Journal today</h2>
-          {entries.length === 0 ? (
-            <p class="govuk-body">Nothing written yet today.</p>
-          ) : (
-            <ul class="govuk-list govuk-list--bullet">
-              {entries.map((e) => (
-                <li>
-                  <a class="govuk-link" href={`/journal/entry/${e.id}`}>
-                    {e.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
-          <p class="govuk-body">
-            <a class="govuk-link" href={`/journal/day/${today}`}>
-              See everything from today
+        <section class="lg-pending" id="pending" aria-labelledby="pending-title">
+          <div class="lg-pending__head">
+            <h2 class="govuk-heading-m lg-pending__title" id="pending-title">
+              Pending cases <span class="lg-count">{pending.length}</span>
+            </h2>
+            <a class="govuk-link lg-pending__board" href={`/board${kind ? `?kind=${kind}` : ""}`}>
+              Board view
             </a>
-          </p>
+          </div>
+          {pending.length > 0 && (
+            <div class="lg-filters">
+              <FilterChips
+                label="Filter by status"
+                current={status}
+                href={href("status")}
+                chips={[
+                  { text: "All", n: byKind.length },
+                  ...used.map((st) => ({ value: st.name, text: st.label, n: byKind.filter((x) => x.status === st.name).length })),
+                ]}
+              />
+              <FilterChips label="Filter by kind" current={kind} href={href("kind")} chips={kindChips(byStatus, kinds)} />
+            </div>
+          )}
+          {shown.length > 0 ? (
+            <CaseRows cases={shown} now={now} showStatus />
+          ) : (
+            <p class="govuk-body lg-muted">{pending.length ? "No pending cases match these filters." : "Nothing pending."}</p>
+          )}
+          {closed > 0 && (
+            <p class="govuk-body lg-muted lg-pending__closed">
+              {plural(closed, "case")} closed this week.{" "}
+              <a class="govuk-link" href="/report?preset=this-week">
+                See this week
+              </a>
+            </p>
+          )}
+        </section>
+      </div>
+
+      <div class="lg-today__aside">
+        <div class="lg-today__side">
+          <QuickCase kinds={kinds} kind={lastKind} />
+          <section class="lg-sidebox lg-today__notes" aria-labelledby="notes-title">
+            <h2 class="govuk-heading-s lg-sidebox__title" id="notes-title">
+              Notes today
+            </h2>
+            {notes.length > 0 ? (
+              <ul class="lg-mininotes">
+                {notes.map((n) => (
+                  <li>
+                    <a class="govuk-link" href={`/notes/${n.id}`}>
+                      {n.title || excerpt(n.body, 70)}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p class="govuk-body-s lg-muted">Nothing written yet.</p>
+            )}
+            <p class="govuk-body-s lg-sidebox__links">
+              <a class="govuk-link" href={`/notes/new?day=${today}`}>
+                Write a note
+              </a>
+              <a class="govuk-link" href={`/day/${today}`}>
+                See the whole day
+              </a>
+            </p>
+          </section>
         </div>
 
-        <div class="govuk-grid-column-one-third">
-          <h2 class="govuk-heading-m">Open tasks by status</h2>
-          <ul class="govuk-list lg-counts">
-            {statuses.map((s) => (
-              <li class="lg-counts__row">
-                <a class="lg-counts__link" href={`/tasks?status=${s.id}`}>
-                  <Tag colour={s.colour}>{s.name}</Tag>
-                </a>
-                <span class="lg-counts__n">{open.filter((t) => t.status_id === s.id).length}</span>
-              </li>
-            ))}
-          </ul>
-          <ButtonLink href="/tasks/board" variant="secondary">
-            Open the task board
-          </ButtonLink>
-        </div>
+        <section class="lg-sidebox lg-today__cal" id="calendar" aria-label="Calendar">
+          <MiniCal data={cal} selected={today} monthHref={(m) => `/?month=${m}#calendar`} />
+        </section>
       </div>
-    </>,
+    </div>,
   );
 });
