@@ -1,0 +1,28 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ledger
+  namespace: ledger
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: ledger.thinkeagle
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: ledger
+                port:
+                  number: 80
+    - host: ledger.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: ledger
+                port:
+                  number: 80
